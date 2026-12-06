@@ -77,6 +77,20 @@ FEATURE_ZH_MAP = {
     "bank_branch_count_8w": "8 週往來分行次數",
 }
 
+PROXY_SHORT_ZH = {
+    "date_of_birth_distinct_emails_4w": "同生日近4週信箱數",
+    "employment_status_CC": "就業類別 CC (退休等)",
+    "employment_status_CA": "就業類別 CA (一般受僱)",
+    "housing_status_BA": "居住分類 BA",
+    "housing_status_BE": "居住分類 BE",
+    "current_address_months_count": "現居地址月數",
+    "prev_address_months_count": "前居地址月數",
+    "bank_months_count": "銀行往來月數",
+    "phone_home_valid": "室內電話有效",
+    "has_other_cards": "持有他行信用卡",
+    "income": "年收入水準",
+}
+
 
 def _short_case_id(case_id: object) -> str:
     """Shorten long CSV IDs (e.g. CASE_02_FRAUD_RED_ALERT -> CASE_02) for clean display."""
@@ -152,13 +166,32 @@ def get_theme_tokens(is_dark: bool) -> dict:
             "pill_red_text": "#FECACA",
             "pill_red_border": "rgba(255, 69, 58, 0.48)",
             "plotly_template": "plotly_dark",
-            "plotly_grid": "rgba(255, 255, 255, 0.10)",
-            "plotly_bg": "rgba(28, 36, 54, 0.66)",
-            "plotly_plot": "rgba(15, 23, 42, 0.45)",
+            "plotly_grid": "rgba(255, 255, 255, 0.12)",
+            "plotly_bg": "rgba(28, 36, 54, 0.84)",
+            "plotly_plot": "rgba(15, 23, 42, 0.58)",
+            "plotly_pill_bg": "rgba(22, 30, 46, 0.92)",
             "marker_color": "#F5F5F7",
             "marker_ring": "#090D16",
-            "vrect_opacity": 0.20,
+            "vrect_opacity": 0.22,
             "card_shadow": "0 8px 32px rgba(0, 0, 0, 0.34)",
+            "table_head_bg": "rgba(30, 41, 59, 0.95)",
+            "table_row_alt": "rgba(30, 41, 59, 0.52)",
+            "table_border": "rgba(255, 255, 255, 0.12)",
+            "table_hover": "rgba(10, 132, 255, 0.14)",
+            "notice_success_bg": "rgba(20, 83, 45, 0.42)",
+            "notice_success_border": "rgba(48, 209, 88, 0.45)",
+            "notice_success_title": "#4ADE80",
+            "notice_success_text": "#E2E8F0",
+            "notice_info_bg": "rgba(30, 58, 138, 0.36)",
+            "notice_info_border": "rgba(10, 132, 255, 0.45)",
+            "notice_info_title": "#70B5FF",
+            "notice_info_text": "#E2E8F0",
+            "notice_warn_bg": "rgba(120, 53, 15, 0.42)",
+            "notice_warn_border": "rgba(255, 159, 10, 0.45)",
+            "notice_warn_title": "#FBBF24",
+            "notice_warn_text": "#FEF3C7",
+            "code_block_bg": "rgba(15, 23, 42, 0.88)",
+            "code_block_border": "rgba(255, 255, 255, 0.16)",
         }
     return {
         "is_dark": False,
@@ -183,7 +216,7 @@ def get_theme_tokens(is_dark: bool) -> dict:
         "input_border": "rgba(148, 163, 184, 0.40)",
         "surface_alt": "rgba(241, 245, 249, 0.85)",
         "text": "#1D1D1F",
-        "text_muted": "#526071",
+        "text_muted": "#475569",
         "primary": "#007AFF",
         "primary_hover": "#0062CC",
         "primary_text": "#FFFFFF",
@@ -224,13 +257,32 @@ def get_theme_tokens(is_dark: bool) -> dict:
         "pill_red_text": "#B91C1C",
         "pill_red_border": "rgba(255, 59, 48, 0.40)",
         "plotly_template": "plotly_white",
-        "plotly_grid": "rgba(148, 163, 184, 0.25)",
-        "plotly_bg": "rgba(255, 255, 255, 0.72)",
-        "plotly_plot": "rgba(255, 255, 255, 0.45)",
+        "plotly_grid": "rgba(148, 163, 184, 0.30)",
+        "plotly_bg": "rgba(255, 255, 255, 0.88)",
+        "plotly_plot": "rgba(248, 250, 252, 0.70)",
+        "plotly_pill_bg": "rgba(255, 255, 255, 0.92)",
         "marker_color": "#1D1D1F",
         "marker_ring": "#FFFFFF",
         "vrect_opacity": 0.42,
         "card_shadow": "0 8px 28px rgba(15, 23, 42, 0.06)",
+        "table_head_bg": "rgba(241, 245, 249, 0.95)",
+        "table_row_alt": "rgba(248, 250, 252, 0.72)",
+        "table_border": "rgba(148, 163, 184, 0.28)",
+        "table_hover": "rgba(0, 122, 255, 0.06)",
+        "notice_success_bg": "rgba(220, 252, 231, 0.82)",
+        "notice_success_border": "rgba(34, 197, 94, 0.45)",
+        "notice_success_title": "#15803D",
+        "notice_success_text": "#14532D",
+        "notice_info_bg": "rgba(239, 246, 255, 0.86)",
+        "notice_info_border": "rgba(0, 122, 255, 0.32)",
+        "notice_info_title": "#0062CC",
+        "notice_info_text": "#1E3A8A",
+        "notice_warn_bg": "rgba(254, 243, 199, 0.86)",
+        "notice_warn_border": "rgba(245, 158, 11, 0.45)",
+        "notice_warn_title": "#B45309",
+        "notice_warn_text": "#78350F",
+        "code_block_bg": "rgba(255, 255, 255, 0.88)",
+        "code_block_border": "rgba(148, 163, 184, 0.35)",
     }
 
 
@@ -240,6 +292,154 @@ def _plotly_font(tokens: dict) -> dict:
         size=13,
         color=tokens["text"],
     )
+
+
+def apply_plotly_glass_layout(
+    fig: go.Figure,
+    tokens: dict,
+    *,
+    height: int | None = None,
+    margin: dict | None = None,
+    showlegend: bool | None = None,
+    horizontal_legend: bool = False,
+    legend_y: float = 1.04,
+    x_grid: bool = True,
+    y_grid: bool = True,
+    keep_annotation_colors: bool = False,
+) -> go.Figure:
+    """Force explicit Plotly styling so dark-host Streamlit Cloud never renders white-on-white text."""
+    layout_kwargs: dict = dict(
+        template=tokens["plotly_template"],
+        font=_plotly_font(tokens),
+        paper_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_plot"],
+        title_font=dict(size=15, color=tokens["text"]),
+    )
+    if height is not None:
+        layout_kwargs["height"] = height
+    if margin is not None:
+        layout_kwargs["margin"] = margin
+    if showlegend is not None:
+        layout_kwargs["showlegend"] = showlegend
+    if horizontal_legend:
+        layout_kwargs["legend"] = dict(
+            orientation="h",
+            yanchor="bottom",
+            y=legend_y,
+            xanchor="right",
+            x=1.0,
+            bgcolor="rgba(0,0,0,0)",
+            font=dict(size=12, color=tokens["text"]),
+            title=dict(font=dict(size=12, color=tokens["text"])),
+        )
+    else:
+        layout_kwargs["legend"] = dict(
+            bgcolor="rgba(0,0,0,0)",
+            font=dict(size=12, color=tokens["text"]),
+            title=dict(font=dict(size=12, color=tokens["text"])),
+        )
+    fig.update_layout(**layout_kwargs)
+    fig.update_xaxes(
+        tickfont=dict(color=tokens["text_muted"], size=12),
+        title_font=dict(color=tokens["text"], size=13),
+        showgrid=x_grid,
+        gridcolor=tokens["plotly_grid"],
+        linecolor=tokens["plotly_grid"],
+        zerolinecolor=tokens["plotly_grid"],
+    )
+    fig.update_yaxes(
+        tickfont=dict(color=tokens["text_muted"], size=12),
+        title_font=dict(color=tokens["text"], size=13),
+        showgrid=y_grid,
+        gridcolor=tokens["plotly_grid"],
+        linecolor=tokens["plotly_grid"],
+        zerolinecolor=tokens["plotly_grid"],
+    )
+    fig.update_coloraxes(
+        colorbar=dict(
+            tickfont=dict(color=tokens["text_muted"], size=11),
+            title=dict(font=dict(color=tokens["text"], size=12)),
+        )
+    )
+    if not keep_annotation_colors and fig.layout.annotations:
+        for ann in fig.layout.annotations:
+            ann.font.color = tokens["text"]
+    return fig
+
+
+def render_glass_notice(title: str, body_html: str, tone: str, tokens: dict) -> None:
+    """Render a frosted-glass alert box whose colors are 100% immune to Streamlit Cloud dark host."""
+    tone_key = tone if tone in ("success", "info", "warn") else "info"
+    bg = tokens[f"notice_{tone_key}_bg"]
+    border = tokens[f"notice_{tone_key}_border"]
+    title_c = tokens[f"notice_{tone_key}_title"]
+    text_c = tokens[f"notice_{tone_key}_text"]
+    title_block = f'<div class="glass-notice-title" style="color:{title_c};">{html.escape(title)}</div>' if title else ""
+    st.markdown(
+        f"""
+        <div class="glass-notice" style="background:{bg}; border:1px solid {border}; border-left:5px solid {title_c}; color:{text_c};">
+            {title_block}
+            <div class="glass-notice-body" style="color:{text_c};">{body_html}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _format_table_cell(val: object) -> str:
+    if pd.isna(val):
+        return "—"
+    if isinstance(val, bool):
+        return "是" if val else "否"
+    if isinstance(val, int):
+        return f"{val}"
+    if isinstance(val, float):
+        if val.is_integer() and abs(val) < 1e9:
+            return f"{int(val)}"
+        return f"{val:.4f}".rstrip("0").rstrip(".") if abs(val) >= 0.01 else f"{val:.5f}".rstrip("0").rstrip(".")
+    s = str(val)
+    esc = html.escape(s)
+    if s == "✅ PASS":
+        return f'<span class="tbl-pill tbl-pill-green">{esc}</span>'
+    if s == "❌ FAIL":
+        return f'<span class="tbl-pill tbl-pill-red">{esc}</span>'
+    if s == "🛡️ 是":
+        return f'<span class="tbl-pill tbl-pill-green">{esc}</span>'
+    if s.startswith("綠燈-") or "綠燈-" in s:
+        return f'<span class="tbl-pill tbl-pill-green">{esc}</span>'
+    if s.startswith("黃燈-") or "黃燈-" in s:
+        return f'<span class="tbl-pill tbl-pill-amber">{esc}</span>'
+    if s.startswith("紅燈-") or "紅燈-" in s:
+        return f'<span class="tbl-pill tbl-pill-red">{esc}</span>'
+    return esc
+
+
+def render_glass_table(df: pd.DataFrame, tokens: dict, col_widths: dict[str, str] | None = None) -> None:
+    """Render compact DataFrames as themed frosted-glass HTML tables (zero dark Glide canvas on Light Mode)."""
+    if df.empty:
+        return
+    col_widths = col_widths or {}
+    ths = []
+    for col in df.columns:
+        w_style = f"width:{col_widths[col]}; min-width:{col_widths[col]};" if col in col_widths else ""
+        align = "text-align:right;" if pd.api.types.is_numeric_dtype(df[col]) else "text-align:left;"
+        ths.append(f'<th style="{w_style}{align}">{html.escape(str(col))}</th>')
+    rows_html = []
+    for _, row in df.iterrows():
+        tds = []
+        for col in df.columns:
+            align = "text-align:right;" if pd.api.types.is_numeric_dtype(df[col]) else "text-align:left;"
+            tds.append(f'<td style="{align}">{_format_table_cell(row[col])}</td>')
+        rows_html.append("<tr>" + "".join(tds) + "</tr>")
+    table_html = (
+        '<div class="glass-table-wrap">'
+        '<table class="glass-table">'
+        f"<thead><tr>{''.join(ths)}</tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody>"
+        "</table>"
+        "</div>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
 
 
 def inject_custom_css(t: dict) -> None:
@@ -389,11 +589,122 @@ def inject_custom_css(t: dict) -> None:
         [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {{
             color: {t['text']} !important;
         }}
+        [data-testid="stTooltipIcon"] svg {{
+            color: {t['text_muted']} !important;
+            stroke: {t['text_muted']} !important;
+            fill: transparent !important;
+        }}
         [data-testid="stFileUploaderDropzone"] {{
             background-color: {t['glass_bg']} !important;
             border: 1.5px dashed {t['input_border']} !important;
             color: {t['text']} !important;
             border-radius: 16px !important;
+        }}
+        [data-testid="stFileUploaderDropzone"] *,
+        [data-testid="stFileUploaderDropzoneInstructions"] * {{
+            color: {t['text_muted']} !important;
+            fill: {t['text_muted']} !important;
+        }}
+        [data-testid="stFileUploaderDropzone"] button {{
+            background-color: {t['glass_solid']} !important;
+            color: {t['text']} !important;
+            border: 1px solid {t['input_border']} !important;
+            border-radius: 10px !important;
+        }}
+
+        /* Override Streamlit default red (#FF4B4B) on Radio / Checkbox / Slider / Code / Alert */
+        .stApp [data-testid="stRadio"] *,
+        .stApp [data-testid="stCheckbox"] *,
+        .stApp [data-testid="stSlider"] * {{
+            accent-color: {t['primary']} !important;
+        }}
+        .stApp [data-testid="stRadio"] [role="radiogroup"] label,
+        .stApp [data-testid="stRadio"] [role="radiogroup"] label p {{
+            color: {t['text']} !important;
+        }}
+        .stApp [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) > div:first-child,
+        .stApp [data-testid="stRadio"] [data-baseweb="radio"]:has(input:checked) > div:first-child {{
+            border-color: {t['primary']} !important;
+            background-color: {t['primary']} !important;
+            box-shadow: inset 0 0 0 3px {t['primary']}, inset 0 0 0 10px {t['primary']} !important;
+        }}
+        .stApp [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) > div:first-child > div,
+        .stApp [data-testid="stRadio"] [data-baseweb="radio"]:has(input:checked) > div:first-child > div {{
+            background-color: #FFFFFF !important;
+        }}
+        .stApp [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:not(:checked)) > div:first-child,
+        .stApp [data-testid="stRadio"] [data-baseweb="radio"]:has(input:not(:checked)) > div:first-child,
+        .stApp [data-testid="stRadio"] label[data-testid="stRadioOption"]:not([data-selected="true"]) > div > div:first-child {{
+            border-color: {t['input_border']} !important;
+            background-color: {t['glass_solid']} !important;
+        }}
+        .stApp [data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {{
+            border-color: {t['primary']} !important;
+            background-color: {t['primary']} !important;
+        }}
+        .stApp [data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child > div {{
+            background-color: #FFFFFF !important;
+        }}
+        .stApp [data-testid="stCheckbox"] label[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type,
+        .stApp [data-baseweb="checkbox"]:has(input:checked) > span:first-of-type {{
+            border-color: {t['primary']} !important;
+            background-color: {t['primary']} !important;
+        }}
+        .stApp [data-testid="stCheckbox"] label[data-baseweb="checkbox"]:has(input:not(:checked)) > span:first-of-type,
+        .stApp [data-baseweb="checkbox"]:has(input:not(:checked)) > span:first-of-type {{
+            border-color: {t['input_border']} !important;
+            background-color: {t['glass_solid']} !important;
+        }}
+        [data-testid="stSlider"] [role="slider"] {{
+            background-color: {t['primary']} !important;
+            border-color: {t['primary']} !important;
+        }}
+        [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+            background-color: {t['primary']} !important;
+        }}
+        [data-testid="stSlider"] [data-testid="stTickBarMin"],
+        [data-testid="stSlider"] [data-testid="stTickBarMax"],
+        [data-testid="stSlider"] p {{
+            color: {t['text_muted']} !important;
+        }}
+        [data-testid="stNumberInput"] > div > div {{
+            background-color: {t['glass_solid']} !important;
+            border-color: {t['input_border']} !important;
+            border-radius: 12px !important;
+        }}
+        [data-testid="stNumberInput"] input {{
+            color: {t['text']} !important;
+            -webkit-text-fill-color: {t['text']} !important;
+        }}
+        [data-testid="stNumberInput"] button {{
+            background-color: {t['glass_solid']} !important;
+            color: {t['text']} !important;
+            border-color: {t['input_border']} !important;
+        }}
+        [data-testid="stNumberInput"] button svg {{
+            fill: {t['text']} !important;
+        }}
+        [data-testid="stCode"], [data-testid="stCodeBlock"] {{
+            background-color: {t['code_block_bg']} !important;
+            border: 1px solid {t['code_block_border']} !important;
+            border-radius: 14px !important;
+        }}
+        [data-testid="stCode"] pre, [data-testid="stCodeBlock"] pre {{
+            background-color: transparent !important;
+            color: {t['text']} !important;
+        }}
+        [data-testid="stCode"] code, [data-testid="stCodeBlock"] code {{
+            background-color: transparent !important;
+            color: {t['code_text']} !important;
+        }}
+        [data-testid="stAlert"] {{
+            background-color: {t['glass_bg']} !important;
+            border: 1px solid {t['glass_border']} !important;
+            color: {t['text']} !important;
+            border-radius: 16px !important;
+        }}
+        [data-testid="stAlert"] * {{
+            color: {t['text']} !important;
         }}
 
         /* iOS Frosted Glass Hero Header */
@@ -469,14 +780,30 @@ def inject_custom_css(t: dict) -> None:
         div[data-testid="stTabs"] [role="tab"] p {{
             color: inherit !important;
         }}
-        div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{
+        .stApp div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+        .stApp div[data-testid="stTabs"] [data-baseweb="tab-border"],
+        .stApp .stTabs [data-baseweb="tab-highlight"],
+        .stApp .stTabs [data-baseweb="tab-border"],
+        .stApp div[data-testid="stTabs"] .react-aria-SelectionIndicator,
+        .stApp [role="tablist"] .react-aria-SelectionIndicator {{
             display: none !important;
+            height: 0px !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            background: transparent !important;
+            background-color: transparent !important;
         }}
-        div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
-        .stTabs [aria-selected="true"] {{
+        .stApp div[data-testid="stTabs"] [role="tab"],
+        .stApp .stTabs button[data-baseweb="tab"] {{
+            border-bottom: 1px solid transparent !important;
+            box-shadow: none !important;
+        }}
+        .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
+        .stApp .stTabs [aria-selected="true"] {{
             background-color: {t['tab_active_bg']} !important;
             color: {t['tab_active_text']} !important;
             border: 1px solid {t['glass_border']} !important;
+            border-bottom: 1px solid {t['glass_border']} !important;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
         }}
 
@@ -511,13 +838,16 @@ def inject_custom_css(t: dict) -> None:
         }}
         .kpi-sub {{
             display: inline-block;
-            font-size: 0.79rem;
+            font-size: 0.77rem;
             font-weight: 600;
-            padding: 3px 10px;
+            padding: 3px 9px;
             border-radius: 999px;
             width: fit-content;
+            max-width: 100%;
             margin-top: 4px;
-            white-space: nowrap;
+            line-height: 1.3;
+            white-space: normal;
+            word-break: keep-all;
         }}
         .kpi-sub-neutral {{ background: {t['surface_alt']}; color: {t['text_muted']}; }}
         .kpi-sub-teal {{ background: {t['chip_teal_bg']}; color: {t['chip_teal_text']}; }}
@@ -646,6 +976,86 @@ def inject_custom_css(t: dict) -> None:
             padding-bottom: 6px;
             margin-bottom: 10px;
         }}
+
+        /* Themed Glass Notices & Tables (immune to dark Streamlit host) */
+        .glass-notice {{
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin: 6px 0 12px 0;
+            box-shadow: {t['card_shadow']};
+        }}
+        .glass-notice-title {{
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }}
+        .glass-notice-body {{
+            font-size: 0.91rem;
+            line-height: 1.62;
+        }}
+        .glass-notice-body ul {{
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }}
+        .glass-notice-body li {{
+            margin-bottom: 3px;
+        }}
+        .glass-table-wrap {{
+            width: 100%;
+            overflow-x: auto;
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['table_border']};
+            border-radius: 16px;
+            box-shadow: {t['card_shadow']};
+            margin: 6px 0 14px 0;
+        }}
+        .glass-table {{
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            color: {t['text']};
+        }}
+        .glass-table thead tr {{
+            background: {t['table_head_bg']};
+            border-bottom: 1px solid {t['table_border']};
+        }}
+        .glass-table th {{
+            padding: 9px 10px;
+            font-weight: 700;
+            color: {t['text']};
+            white-space: nowrap;
+        }}
+        .glass-table td {{
+            padding: 8px 10px;
+            color: {t['text']};
+            border-bottom: 1px solid {t['table_border']};
+            line-height: 1.45;
+            vertical-align: middle;
+        }}
+        .glass-table tbody tr:nth-child(even) {{
+            background: {t['table_row_alt']};
+        }}
+        .glass-table tbody tr:hover {{
+            background: {t['table_hover']};
+        }}
+        .glass-table tbody tr:last-child td {{
+            border-bottom: none;
+        }}
+        .tbl-pill {{
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.80rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }}
+        .tbl-pill-green {{ background: {t['pill_green_bg']}; color: {t['pill_green_text']}; border: 1px solid {t['pill_green_border']}; }}
+        .tbl-pill-amber {{ background: {t['pill_yellow_bg']}; color: {t['pill_yellow_text']}; border: 1px solid {t['pill_yellow_border']}; }}
+        .tbl-pill-red {{ background: {t['pill_red_bg']}; color: {t['pill_red_text']}; border: 1px solid {t['pill_red_border']}; }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -703,15 +1113,21 @@ def show_figure(filename: str, caption: str) -> None:
         st.image(str(path), caption=caption, width="stretch")
 
 
-def render_onboarding_card() -> None:
-    st.info(
-        "### 📦 尚未偵測到預訓練模型檔 (`artifacts/baf_model_bundle.joblib`)\n"
-        "本系統採用**離線預訓練模型 + 本地即時試算**架構，不依賴外部 API 或金鑰。\n\n"
-        "**3 步驟完成匯出（約 3 分鐘）：**\n"
-        "1. 將專案中的 `colab/export_inference_bundle.ipynb` 上傳至 Google Colab 並執行。\n"
-        "2. 下載產出的 `baf_inference_bundle.zip` 並解壓縮。\n"
-        "3. 將 `baf_model_bundle.joblib` 與 `sample_test_cases.csv` 放入 `artifacts/` 資料夾後重新整理頁面。\n\n"
-        "💡 **提示**：其他分頁已完整載入 200 萬筆實測數據與 10 張實驗圖表，現在即可直接瀏覽！"
+def render_onboarding_card(tokens: dict) -> None:
+    render_glass_notice(
+        "📦 尚未偵測到預訓練模型檔 (artifacts/baf_model_bundle.joblib)",
+        (
+            "本系統採用<b>離線預訓練模型 + 本地即時試算</b>架構，不依賴外部 API 或金鑰。<br>"
+            "<b>3 步驟完成匯出（約 3 分鐘）：</b>"
+            "<ol style='margin:6px 0 6px 20px; padding:0;'>"
+            "<li>將專案中的 <code class='mono'>colab/export_inference_bundle.ipynb</code> 上傳至 Google Colab 並執行。</li>"
+            "<li>下載產出的 <code class='mono'>baf_inference_bundle.zip</code> 並解壓縮。</li>"
+            "<li>將 <code class='mono'>baf_model_bundle.joblib</code> 與 <code class='mono'>sample_test_cases.csv</code> 放入 <code class='mono'>artifacts/</code> 資料夾後重新整理頁面。</li>"
+            "</ol>"
+            "💡 <b>提示</b>：其他分頁已完整載入 200 萬筆實測數據與 10 張實驗圖表，現在即可直接瀏覽！"
+        ),
+        "info",
+        tokens,
     )
 
 
@@ -757,34 +1173,58 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
     if tau_red_f3 <= x_max:
         fig.add_vline(x=tau_red_f3, line_dash="dot", line_color=tokens["red"], line_width=1.8)
 
-    f3_y = -0.14 if abs(f3_thr - f1_thr) < x_max * 0.25 else 0.06
+    pill_bg = tokens["plotly_pill_bg"]
+    f3_lbl_color = tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"]
+    left_thr = min(f1_thr, f3_thr)
+    right_thr = max(f1_thr, f3_thr)
+
+    # Collision-proof placement regardless of threshold order (CASE_01 vs CASE_03 vs high-prob CASE_02/05)
+    if left_thr >= x_max * 0.18:
+        if f3_thr <= f1_thr:
+            f3_anchor, f3_shift, f3_y = "right", -6, -0.16
+            f1_anchor, f1_shift, f1_y = "left", 6, 0.14
+        else:
+            f1_anchor, f1_shift, f1_y = "right", -6, -0.16
+            f3_anchor, f3_shift, f3_y = "left", 6, 0.14
+    else:
+        f1_anchor, f1_shift, f1_y = "left", 6, 0.18
+        f3_anchor, f3_shift, f3_y = "left", 6, -0.20
+
     fig.add_annotation(
         x=f1_thr,
-        y=0.06,
+        y=f1_y,
         text=f"傳統門檻 {f1_thr * 100:.2f}%",
         showarrow=False,
-        xanchor="right" if f1_thr <= f3_thr else "left",
-        xshift=-4 if f1_thr <= f3_thr else 4,
+        xanchor=f1_anchor,
+        xshift=f1_shift,
+        bgcolor=pill_bg,
+        borderpad=2,
         font=dict(size=12, color=tokens["text_muted"]),
     )
     fig.add_annotation(
         x=f3_thr,
         y=f3_y,
-        text=f"本系統公平門檻 {f3_thr * 100:.2f}%",
+        text=f"公平門檻 {f3_thr * 100:.2f}%",
         showarrow=False,
-        xanchor="left",
-        xshift=5,
-        font=dict(size=12, color=tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"]),
+        xanchor=f3_anchor,
+        xshift=f3_shift,
+        bgcolor=pill_bg,
+        borderpad=2,
+        font=dict(size=12, color=f3_lbl_color),
     )
     if tau_red_f3 <= x_max:
-        red_y = -0.14 if abs(tau_red_f3 - f3_thr) < x_max * 0.20 and f3_y > 0 else 0.06
+        red_anchor = "left" if tau_red_f3 < x_max * 0.78 else "right"
+        red_shift = 6 if red_anchor == "left" else -6
+        red_y = -0.16 if (abs(tau_red_f3 - right_thr) < x_max * 0.22 and max(f1_y, f3_y) > 0) else 0.14
         fig.add_annotation(
             x=tau_red_f3,
             y=red_y,
-            text=f"紅燈攔截線 {tau_red_f3 * 100:.2f}%",
+            text=f"紅燈攔截 {tau_red_f3 * 100:.2f}%",
             showarrow=False,
-            xanchor="left" if tau_red_f3 < x_max * 0.85 else "right",
-            xshift=5 if tau_red_f3 < x_max * 0.85 else -5,
+            xanchor=red_anchor,
+            xshift=red_shift,
+            bgcolor=pill_bg,
+            borderpad=2,
             font=dict(size=12, color=tokens["red"]),
         )
 
@@ -798,9 +1238,11 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
             hovertemplate=f"預估詐騙風險: {prob * 100:.2f}%<extra></extra>",
         )
     )
+    prob_xanchor = "left" if prob < x_max * 0.12 else ("right" if prob > x_max * 0.88 else "center")
     fig.add_annotation(
         x=prob,
         y=0.92,
+        xanchor=prob_xanchor,
         text=f"<b>本筆風險 {prob * 100:.2f}%</b>",
         showarrow=True,
         arrowhead=2,
@@ -815,17 +1257,21 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
         font=dict(size=12, color="#FFFFFF", family="JetBrains Mono, Noto Sans TC, sans-serif"),
     )
     fig.update_layout(
-        template=tokens["plotly_template"],
-        paper_bgcolor=tokens["plotly_bg"],
-        plot_bgcolor=tokens["plotly_plot"],
-        height=215,
-        margin=dict(l=16, r=16, t=38, b=28),
         title=dict(text="這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）", font=dict(size=14, color=tokens["text"])),
-        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%", showgrid=True, gridcolor=tokens["plotly_grid"]),
-        yaxis=dict(range=[-0.28, 1.32], visible=False),
-        font=_plotly_font(tokens),
+        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%"),
+        yaxis=dict(range=[-0.36, 1.38], visible=False),
     )
-    st.plotly_chart(fig, width="stretch")
+    apply_plotly_glass_layout(
+        fig,
+        tokens,
+        height=248,
+        margin=dict(l=22, r=22, t=46, b=46),
+        showlegend=False,
+        x_grid=True,
+        y_grid=False,
+        keep_annotation_colors=True,
+    )
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 
 def _format_attr_value(feat: str, val: object) -> str:
@@ -860,7 +1306,7 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
     st.caption("與一般典型申請人基準相比，各條件讓本筆預估詐騙風險「拉高（紅）」或「降低（綠）」的百分點。")
     attrs = engine.explain_single(query_row, top_n=8)
     if not attrs:
-        st.info("本筆申請各項特徵皆接近整體基準值，無顯著單項推升或降低因素。")
+        render_glass_notice("", "本筆申請各項特徵皆接近整體基準值，無顯著單項推升或降低因素。", "info", tokens)
         return
 
     df_attr = pd.DataFrame(attrs).iloc[::-1]
@@ -882,34 +1328,36 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
             marker_color=df_attr["color"],
             text=df_attr["text_lbl"],
             textposition="outside",
+            textfont=dict(color=tokens["text"], size=12),
             cliponaxis=False,
             hovertemplate="%{y}：%{x:+.2f}% 風險影響<extra></extra>",
         )
     )
-    max_abs = max(0.5, float(df_attr["delta_pct"].abs().max()) * 1.28)
+    max_abs = max(0.5, float(df_attr["delta_pct"].abs().max()) * 1.32)
     fig.add_vline(x=0.0, line_color=tokens["text_muted"], line_width=1.5)
     fig.update_layout(
-        template=tokens["plotly_template"],
-        paper_bgcolor=tokens["plotly_bg"],
-        plot_bgcolor=tokens["plotly_plot"],
-        height=max(240, 34 * len(df_attr) + 75),
-        margin=dict(l=20, r=40, t=20, b=30),
         xaxis=dict(
             range=[-max_abs, max_abs],
             title="← 降低風險（保護因素） ｜ 拉高風險（可疑訊號） → （百分點）",
             zeroline=False,
-            gridcolor=tokens["plotly_grid"],
         ),
         yaxis=dict(title=""),
-        font=_plotly_font(tokens),
-        showlegend=False,
     )
-    st.plotly_chart(fig, width="stretch")
+    apply_plotly_glass_layout(
+        fig,
+        tokens,
+        height=max(260, 36 * len(df_attr) + 82),
+        margin=dict(l=18, r=48, t=18, b=48),
+        showlegend=False,
+        x_grid=True,
+        y_grid=False,
+    )
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 
 def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     if engine is None:
-        render_onboarding_card()
+        render_onboarding_card(tokens)
         return
 
     if "active_case" not in st.session_state:
@@ -944,7 +1392,8 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
     case_key = "custom"
     is_custom_mode = st.session_state["active_case"] == "__CUSTOM__"
 
-    col_sel, col_info = st.columns([2.2, 2.8], vertical_alignment="center")
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+    col_sel, col_info = st.columns([2.2, 2.8], gap="medium", vertical_alignment="center")
     with col_sel:
         if cases_df is not None and not cases_df.empty:
             options: list[tuple[str, str]] = [
@@ -1001,6 +1450,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
                 unsafe_allow_html=True,
             )
 
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
     with st.expander("🎛️ 調整申請人條件（白話欄位設定與缺漏值模擬）", expanded=is_custom_mode):
         c1, c2, c3 = st.columns(3, gap="large")
         with c1:
@@ -1196,7 +1646,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
                     {"名詞／欄位": "傳統門檻 vs. 公平門檻", "白話解釋": "傳統只設單一標準容易誤擋 50 歲以上正常長輩；本系統依年齡層校準門檻，大幅降低無辜誤殺。"},
                 ]
             )
-            st.dataframe(glossary, width="stretch", hide_index=True)
+            render_glass_table(glossary, tokens, col_widths={"名詞／欄位": "260px"})
 
     orig_income_lvl = int(min(9, max(1, round(float(base_row.get("income", 0.6)) * 10))))
     orig_nes_pct = int(min(100, max(0, round(float(base_row.get("name_email_similarity", 0.5)) * 100))))
@@ -1317,7 +1767,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             render_kpi_card(
                 "實測資料真實標籤",
                 "🚨 真實詐騙" if is_true_fraud else "✅ 正常開戶",
-                "上線實測新案件（未參與訓練）",
+                "上線實測新案（未參與訓練）",
                 tone="red" if is_true_fraud else "teal",
             )
         else:
@@ -1328,7 +1778,9 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
                 tone="neutral",
             )
 
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
     render_threshold_chart(res, engine, tokens)
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
     col_f1, col_f3 = st.columns(2, gap="medium")
     with col_f1:
@@ -1378,15 +1830,26 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
     st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
     render_attribution_chart(engine, query_row, res["fraud_prob"], tokens)
 
-    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
     d1, d2 = st.columns(2, gap="medium")
     with d1:
         st.markdown("#### 🧹 缺漏資料自動修補紀錄")
         if res["hidden_missing_detected"]:
             readable_missing = [HIDDEN_MISSING_COL_NAMES.get(c, c) for c in res["hidden_missing_detected"]]
-            st.success("系統已自動辨識未填寫欄位並安全補齊，避免誤判：\n- " + "\n- ".join(readable_missing))
+            items_html = "".join(f"<li>{html.escape(item)}</li>" for item in readable_missing)
+            render_glass_notice(
+                "已偵測並安全補齊未填寫欄位",
+                f"系統已自動辨識未填寫欄位並保護統計特徵，避免資料污染造成誤判：<ul>{items_html}</ul>",
+                "success",
+                tokens,
+            )
         else:
-            st.info("本筆申請所有關鍵欄位皆有實際數值，無需額外補齊。")
+            render_glass_notice(
+                "欄位完整無缺漏",
+                "本筆申請所有關鍵欄位皆有實際數值，無需額外補齊。",
+                "info",
+                tokens,
+            )
     with d2:
         st.markdown("#### 📜 高風險特徵組合（白箱判定原因）")
         if res["triggered_rules"]:
@@ -1395,15 +1858,20 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             rule_df["confidence"] = rule_df["confidence"].map(lambda v: f"{v * 100:.2f}%")
             rule_df["support"] = rule_df["support"].map(lambda v: f"{v * 100:.2f}%")
             rule_df.columns = ["觸發的高風險行為組合", "風險倍率 (Lift)", "命中率", "出現比例"]
-            st.dataframe(rule_df, width="stretch", hide_index=True)
+            render_glass_table(rule_df, tokens)
         else:
-            st.info("本筆申請未觸發常見的高風險詐騙行為組合（可參考上方單筆特徵影響力圖了解分數來源）。")
+            render_glass_notice(
+                "未觸發白箱複合詐騙規則",
+                "本筆申請未觸發常見的高風險詐騙行為組合（可參考上方單筆特徵影響力圖了解分數來源）。",
+                "info",
+                tokens,
+            )
 
 
 def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     st.subheader("📂 銀行批次申請案風險分流模擬")
     if engine is None:
-        render_onboarding_card()
+        render_onboarding_card(tokens)
         return
 
     c_src, c_up = st.columns([1.4, 2.6], gap="medium", vertical_alignment="center")
@@ -1426,18 +1894,19 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
         if cases_df is not None and not cases_df.empty:
             batch_df = cases_df.copy()
         else:
-            st.warning("找不到 `artifacts/sample_test_cases.csv`，請改用上傳 CSV。")
+            render_glass_notice("找不到範例檔案", "找不到 <code class='mono'>artifacts/sample_test_cases.csv</code>，請改用上傳 CSV。", "warn", tokens)
             return
     else:
         if uploaded is None:
-            st.info("請選擇一個 CSV 檔案進行批次風險分流與公平性統計。")
+            render_glass_notice("請選擇上傳檔案", "請選擇一個符合 BAF 格式的 CSV 檔案進行批次風險分流與公平性統計。", "info", tokens)
             return
         batch_df = pd.read_csv(uploaded)
 
     if batch_df is None or batch_df.empty:
-        st.warning("檔案為空，請確認內容後重試。")
+        render_glass_notice("檔案為空", "上傳檔案無任何申請紀錄，請確認內容後重試。", "warn", tokens)
         return
 
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
     preds = engine.predict_batch(batch_df)
     total_n = len(preds)
     green_f3 = sum(1 for p in preds if p["f3_triage"].startswith("綠燈"))
@@ -1473,14 +1942,18 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
         color_discrete_map={"傳統單一門檻 (F1)": "#94A3B8", "本系統公平校準 (F3)": tokens["primary"]},
         template=tokens["plotly_template"],
     )
-    fig_b.update_layout(
-        font=_plotly_font(tokens),
-        paper_bgcolor=tokens["plotly_bg"],
-        plot_bgcolor=tokens["plotly_plot"],
-        height=300,
-        margin=dict(l=20, r=20, t=50, b=30),
+    fig_b.update_traces(textfont=dict(color=tokens["text"], size=12))
+    apply_plotly_glass_layout(
+        fig_b,
+        tokens,
+        height=315,
+        margin=dict(l=24, r=24, t=68, b=36),
+        horizontal_legend=True,
+        legend_y=1.04,
+        x_grid=False,
+        y_grid=True,
     )
-    st.plotly_chart(fig_b, width="stretch")
+    st.plotly_chart(fig_b, width="stretch", theme=None)
 
     out_rows = []
     for i, pred in enumerate(preds):
@@ -1499,7 +1972,8 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
             }
         )
     out_df = pd.DataFrame(out_rows)
-    st.dataframe(out_df, width="stretch", hide_index=True)
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+    render_glass_table(out_df, tokens)
 
     csv_bytes = out_df.to_csv(index=False).encode("utf-8-sig")
     st.download_button(
@@ -1520,7 +1994,7 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
         render_kpi_card(
             "正常分布：高齡正常戶誤擋率",
             f"{base_f['F3']['fpr_old']:.2%}",
-            f"由 {base_f['F1']['fpr_old']:.2%} 降至 {base_f['F3']['fpr_old']:.2%}（降幅 55%）",
+            f"由 {base_f['F1']['fpr_old']:.2%} 降至 {base_f['F3']['fpr_old']:.2%} (-55%)",
             tone="teal",
         )
     with k2:
@@ -1550,7 +2024,7 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
     with c_left:
         rows = []
         for ds_name, fobj in [("正常分布環境 (Base)", base_f), ("極端偏見環境 (Variant II)", var2_f)]:
-            for key, label in [("F1", "傳統單一門檻"), ("F2", "只刪除年齡"), ("F3", "本系統公平校準")]:
+            for key, label in [("F1", "傳統門檻"), ("F2", "只刪年齡"), ("F3", "本系統 F3")]:
                 rows.append({"環境": ds_name, "審核策略": label, "年齡組": "50 歲以下", "誤擋率 (%)": fobj[key]["fpr_young"] * 100})
                 rows.append({"環境": ds_name, "審核策略": label, "年齡組": "50 歲以上", "誤擋率 (%)": fobj[key]["fpr_old"] * 100})
         df_fpr = pd.DataFrame(rows)
@@ -1561,41 +2035,60 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             color="年齡組",
             barmode="group",
             facet_col="環境",
-            title="正常申請人誤擋率 (%) 對比（虛線為銀行目標上限 5%）",
+            title="正常申請人誤擋率 (%) 對比（虛線為銀行上限 5%）",
             color_discrete_map={"50 歲以下": tokens["primary"], "50 歲以上": tokens["red"]},
             template=tokens["plotly_template"],
         )
-        fig.add_hline(y=5.0, line_dash="dash", line_color=tokens["text"])
-        fig.update_layout(
-            font=_plotly_font(tokens),
-            paper_bgcolor=tokens["plotly_bg"],
-            plot_bgcolor=tokens["plotly_plot"],
-            margin=dict(l=20, r=20, t=55, b=30),
+        fig.add_hline(y=5.0, line_dash="dash", line_color=tokens["text_muted"])
+        fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1], font=dict(color=tokens["text"], size=13)))
+        fig.update_xaxes(tickangle=0)
+        fig.update_layout(title=dict(y=0.96, yanchor="top"))
+        apply_plotly_glass_layout(
+            fig,
+            tokens,
+            height=420,
+            margin=dict(l=26, r=20, t=115, b=46),
+            horizontal_legend=True,
+            legend_y=1.15,
+            x_grid=False,
+            y_grid=True,
+            keep_annotation_colors=True,
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme=None)
 
     with c_right:
         proxy_df = pd.DataFrame(base_f["proxy_top6"]).copy()
-        proxy_df["feature_zh"] = proxy_df["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
+        proxy_df["feature_zh"] = proxy_df["feature"].map(lambda c: PROXY_SHORT_ZH.get(c, FEATURE_ZH_MAP.get(c, c)))
         proxy_df = proxy_df.sort_values("corr_with_age50", key=abs, ascending=True)
+        proxy_df["corr_lbl"] = proxy_df["corr_with_age50"].map(lambda v: f"{v:+.2f}")
         fig_p = px.bar(
             proxy_df,
             x="corr_with_age50",
             y="feature_zh",
             orientation="h",
-            title="間接洩漏年齡的代理特徵 Top 6（刪除年齡仍猜得到年齡）",
-            labels={"corr_with_age50": "與「50 歲以上」的關聯強度", "feature_zh": "白話特徵名稱"},
+            text="corr_lbl",
+            title="間接洩漏年齡的代理特徵 Top 6（刪年齡仍猜得到）",
+            labels={"corr_with_age50": "與「50 歲以上」的關聯強度", "feature_zh": ""},
             color="corr_with_age50",
             color_continuous_scale="RdBu_r",
             template=tokens["plotly_template"],
         )
-        fig_p.update_layout(
-            font=_plotly_font(tokens),
-            paper_bgcolor=tokens["plotly_bg"],
-            plot_bgcolor=tokens["plotly_plot"],
-            margin=dict(l=20, r=20, t=55, b=30),
+        fig_p.add_vline(x=0.0, line_color=tokens["text_muted"], line_width=1.4)
+        fig_p.update_traces(
+            textposition="outside",
+            textfont=dict(color=tokens["text"], size=12),
+            cliponaxis=False,
         )
-        st.plotly_chart(fig_p, width="stretch")
+        fig_p.update_xaxes(range=[-0.74, 0.64])
+        apply_plotly_glass_layout(
+            fig_p,
+            tokens,
+            height=420,
+            margin=dict(l=20, r=42, t=72, b=46),
+            x_grid=True,
+            y_grid=False,
+        )
+        st.plotly_chart(fig_p, width="stretch", theme=None)
 
     with st.expander("查看原始高解析度公平性審計圖表 (Plot 09 & Plot 10)"):
         p1, p2 = st.columns(2)
@@ -1614,7 +2107,7 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
         contam_df = pd.DataFrame(summary["stage0_contamination"]).copy()
         contam_df["column"] = contam_df["column"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
         contam_df.columns = ["欄位名稱", "未填寫比例", "修正前平均", "修正後真實平均", "修正前中位數", "修正後中位數", "平均數失真 (%)"]
-        st.dataframe(contam_df.round(4), width="stretch", hide_index=True)
+        render_glass_table(contam_df.round(4), tokens)
 
         st.markdown("#### 2. 對照實驗：未防呆 vs. 時間洩漏 vs. 嚴格防洩漏時序管線")
         abl1_df = pd.DataFrame(summary["ablation1_contamination_leakage"]).rename(
@@ -1629,7 +2122,7 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
                 "threshold": "決策門檻",
             }
         )
-        st.dataframe(abl1_df.round(4), width="stretch", hide_index=True)
+        render_glass_table(abl1_df.round(4), tokens)
 
         with st.expander("查看原始分析圖表 (Plot 01 - 03)"):
             show_figure("01_eda_contamination_and_drift.png", "Plot 01: 隱性缺值污染與各月份趨勢")
@@ -1648,16 +2141,24 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             title="模擬上線新案件的詐騙攔獲率比較（HistGBM 表現最佳）",
             labels={"recall_at_5fpr": "5% 誤擋率下詐騙攔獲率", "model": "模型", "roc_auc": "ROC-AUC"},
             color="roc_auc",
-            color_continuous_scale="Blues",
+            color_continuous_scale=[[0.0, "#60A5FA"], [0.5, "#2563EB"], [1.0, "#1E40AF"]],
             template=tokens["plotly_template"],
         )
-        fig_m.update_layout(
-            font=_plotly_font(tokens),
-            paper_bgcolor=tokens["plotly_bg"],
-            plot_bgcolor=tokens["plotly_plot"],
-            margin=dict(l=20, r=20, t=50, b=30),
+        fig_m.update_traces(
+            textposition="outside",
+            textfont=dict(color=tokens["text"], size=12),
+            cliponaxis=False,
         )
-        st.plotly_chart(fig_m, width="stretch")
+        fig_m.update_xaxes(range=[0.0, 0.66])
+        apply_plotly_glass_layout(
+            fig_m,
+            tokens,
+            height=350,
+            margin=dict(l=24, r=42, t=56, b=42),
+            x_grid=True,
+            y_grid=False,
+        )
+        st.plotly_chart(fig_m, width="stretch", theme=None)
         m_df_disp = m_df.rename(
             columns={
                 "model": "模型",
@@ -1672,30 +2173,28 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
                 "train_sec": "訓練秒數",
             }
         )
-        st.dataframe(m_df_disp.round(4), width="stretch", hide_index=True)
+        render_glass_table(m_df_disp.round(4), tokens)
 
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown("#### 2. 特徵組合逐步比較實驗")
-            abl2_df = pd.DataFrame(summary["ablation2_chaining"]).drop(columns=["cm"], errors="ignore").rename(
-                columns={
-                    "model": "特徵階段",
-                    "roc_auc": "ROC-AUC",
-                    "pr_auc": "PR-AUC",
-                    "recall_at_5fpr": "5%誤擋下抓詐率",
-                    "actual_test_fpr": "實測誤擋率",
-                    "precision": "精確率",
-                    "f1": "F1分數",
-                    "accuracy": "準確率",
-                    "threshold": "決策門檻",
-                    "n_features": "特徵維度",
-                }
-            )
-            st.dataframe(abl2_df.round(4), width="stretch", hide_index=True)
-        with c2:
-            st.markdown("#### 3. 實務綠／黃／紅三層風險分流成效")
-            tri_df = pd.DataFrame(summary["stage2_triage_m7"])
-            st.dataframe(tri_df.round(4), width="stretch", hide_index=True)
+        st.markdown("#### 2. 特徵組合逐步比較實驗")
+        abl2_df = pd.DataFrame(summary["ablation2_chaining"]).drop(columns=["cm"], errors="ignore").rename(
+            columns={
+                "model": "特徵階段",
+                "roc_auc": "ROC-AUC",
+                "pr_auc": "PR-AUC",
+                "recall_at_5fpr": "5%誤擋下抓詐率",
+                "actual_test_fpr": "實測誤擋率",
+                "precision": "精確率",
+                "f1": "F1分數",
+                "accuracy": "準確率",
+                "threshold": "決策門檻",
+                "n_features": "特徵維度",
+            }
+        )
+        render_glass_table(abl2_df.round(4), tokens)
+
+        st.markdown("#### 3. 實務綠／黃／紅三層風險分流成效")
+        tri_df = pd.DataFrame(summary["stage2_triage_m7"])
+        render_glass_table(tri_df.round(4), tokens)
 
         with st.expander("查看模型實測原始圖表 (Plot 04 - 07)"):
             show_figure("04_pca_vs_tsne_exploration.png", "Plot 04: 特徵降維分布探索")
@@ -1710,17 +2209,17 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             imp_df = pd.DataFrame(summary["stage3_top12_permutation_importance"]).copy()
             imp_df["feature"] = imp_df["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
             imp_df.columns = ["關鍵特徵", "重要度平均下降", "標準差"]
-            st.dataframe(imp_df.round(5), width="stretch", hide_index=True)
+            render_glass_table(imp_df.round(5), tokens)
         with c2:
             st.markdown("#### 10 條最常見的高風險複合行為規則")
             apr_df = pd.DataFrame(summary["stage3_top10_apriori_rules"]).copy()
             apr_df.columns = ["高風險行為組合", "出現比例", "命中率", "風險倍率 (Lift)"]
-            st.dataframe(apr_df.round(4), width="stretch", hide_index=True)
+            render_glass_table(apr_df.round(4), tokens)
         with st.expander("查看可解釋性原始圖表 (Plot 08)"):
             show_figure("08_interpretability_importance_apriori.png", "Plot 08: 關鍵特徵重要度與複合詐騙規則")
 
 
-def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None) -> None:
+def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     st.subheader("✅ 測試案例驗收總覽與本機驗證指令")
     st.markdown("#### 1. 命令列一鍵自動驗證指令")
     st.code("python verify_cases.py", language="bash")
@@ -1752,23 +2251,24 @@ def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.Data
                 }
             )
         verify_df = pd.DataFrame(records)
-        st.dataframe(
+        render_glass_table(
             verify_df,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "案例編號": st.column_config.TextColumn(width=100),
-                "案例說明": st.column_config.TextColumn(width=245),
-                "年齡": st.column_config.NumberColumn(width=55),
-                "真實": st.column_config.TextColumn(width=70),
-                "機率": st.column_config.NumberColumn(format="%.4f", width=70),
-                "預期 (F1/F3)": st.column_config.TextColumn(width=185),
-                "實際 (F1/F3)": st.column_config.TextColumn(width=185),
-                "驗收": st.column_config.TextColumn(width=80),
+            tokens,
+            col_widths={
+                "案例編號": "82px",
+                "年齡": "48px",
+                "真實": "68px",
+                "機率": "66px",
+                "驗收": "88px",
             },
         )
     else:
-        st.info("放入 `artifacts/baf_model_bundle.joblib` 與 `artifacts/sample_test_cases.csv` 後，此處將自動顯示完整批次驗收表。")
+        render_glass_notice(
+            "尚未載入模型與驗收資料",
+            "放入 <code class='mono'>artifacts/baf_model_bundle.joblib</code> 與 <code class='mono'>artifacts/sample_test_cases.csv</code> 後，此處將自動顯示完整批次驗收表。",
+            "info",
+            tokens,
+        )
 
     st.markdown("#### 3. 系統設計重點與實測指標對應表")
     rubric = pd.DataFrame(
@@ -1781,7 +2281,7 @@ def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.Data
             {"項目": "模型架構與可解釋性", "系統實證內容": "資料防污染管線 + K-Means 異常偏離度 + HistGBM 三層分流 + 單筆局部歸因與白箱規則"},
         ]
     )
-    st.dataframe(rubric, width="stretch", hide_index=True)
+    render_glass_table(rubric, tokens, col_widths={"項目": "200px"})
 
 
 def main() -> None:
@@ -1848,7 +2348,7 @@ def main() -> None:
     with tab4:
         render_architecture_tab(summary, tokens)
     with tab5:
-        render_verification_tab(engine, cases_df)
+        render_verification_tab(engine, cases_df, tokens)
 
 
 if __name__ == "__main__":
