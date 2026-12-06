@@ -303,6 +303,14 @@ def _plotly_font(tokens: dict) -> dict:
     )
 
 
+PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True}
+
+
+def render_plotly(fig: go.Figure) -> None:
+    """Render Plotly chart cleanly across Desktop & Mobile without floating toolbar collision."""
+    st.plotly_chart(fig, width="stretch", theme=None, config=PLOTLY_CONFIG)
+
+
 def apply_plotly_glass_layout(
     fig: go.Figure,
     tokens: dict,
@@ -1160,6 +1168,98 @@ def inject_custom_css(t: dict) -> None:
         .whatif-delta-up {{ background: {t['pill_red_bg']}; color: {t['pill_red_text']}; border: 1px solid {t['pill_red_border']}; padding: 2px 9px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }}
         .whatif-delta-down {{ background: {t['pill_green_bg']}; color: {t['pill_green_text']}; border: 1px solid {t['pill_green_border']}; padding: 2px 9px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }}
         .whatif-delta-flat {{ background: {t['surface_alt']}; color: {t['text_muted']}; border: 1px solid {t['glass_border']}; padding: 2px 9px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }}
+        .chart-heading {{
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: {t['text']};
+            margin: 6px 0 4px 0;
+            line-height: 1.4;
+        }}
+
+        /* Mobile RWD (<= 768px / <= 640px): single codebase adapts desktop & phone cleanly */
+        @media (max-width: 768px) {{
+            .block-container {{
+                padding-top: 0.65rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }}
+            .hero-banner {{
+                padding: 14px 16px !important;
+                border-radius: 16px !important;
+                margin-bottom: 8px !important;
+            }}
+            .hero-banner .hero-title {{
+                font-size: 1.24rem !important;
+                line-height: 1.34 !important;
+            }}
+            .hero-banner .hero-sub {{
+                font-size: 0.84rem !important;
+                line-height: 1.48 !important;
+            }}
+            /* Horizontally scrollable iOS capsule tab bar on narrow screens */
+            div[data-testid="stTabs"] [role="tablist"],
+            .stTabs [data-baseweb="tab-list"] {{
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                justify-content: flex-start !important;
+                flex-wrap: nowrap !important;
+                scrollbar-width: none;
+                gap: 4px !important;
+            }}
+            div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar,
+            .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar {{
+                display: none;
+            }}
+            div[data-testid="stTabs"] [role="tab"],
+            .stTabs button[data-baseweb="tab"],
+            .stTabs [data-baseweb="tab"] {{
+                flex: 0 0 auto !important;
+                font-size: 0.84rem !important;
+                padding: 0 12px !important;
+                height: 36px !important;
+            }}
+            .kpi-card {{
+                min-height: 92px !important;
+                padding: 12px 14px !important;
+                margin-bottom: 8px !important;
+            }}
+            .kpi-label, .card-title {{
+                white-space: normal !important;
+            }}
+            .kpi-value {{
+                font-size: 1.26rem !important;
+            }}
+            .card-header-row {{
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }}
+            .decision-card, .whatif-box, .algo-card {{
+                padding: 13px 14px !important;
+                margin-bottom: 8px !important;
+            }}
+            .algo-formula {{
+                font-size: 0.76rem !important;
+                padding: 7px 10px !important;
+            }}
+            .glass-notice {{
+                padding: 12px 14px !important;
+            }}
+            .glass-table {{
+                font-size: 0.78rem !important;
+            }}
+            .glass-table th, .glass-table td {{
+                padding: 6px 8px !important;
+            }}
+            .chart-heading {{
+                font-size: 0.90rem !important;
+            }}
+        }}
+        @media (max-width: 640px) {{
+            .algo-flow {{
+                grid-template-columns: 1fr !important;
+                gap: 10px !important;
+            }}
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -1297,24 +1397,24 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
     fig.add_annotation(
         x=f1_thr,
         y=f1_y,
-        text=f"傳統門檻 {f1_thr * 100:.2f}%",
+        text=f"F1 {f1_thr * 100:.1f}%",
         showarrow=False,
         xanchor=f1_anchor,
         xshift=f1_shift,
         bgcolor=pill_bg,
         borderpad=2,
-        font=dict(size=12, color=tokens["text_muted"]),
+        font=dict(size=11, color=tokens["text_muted"]),
     )
     fig.add_annotation(
         x=f3_thr,
         y=f3_y,
-        text=f"公平門檻 {f3_thr * 100:.2f}%",
+        text=f"F3 {f3_thr * 100:.1f}%",
         showarrow=False,
         xanchor=f3_anchor,
         xshift=f3_shift,
         bgcolor=pill_bg,
         borderpad=2,
-        font=dict(size=12, color=f3_lbl_color),
+        font=dict(size=11, color=f3_lbl_color),
     )
     if tau_red_f3 <= x_max:
         red_anchor = "left" if tau_red_f3 < x_max * 0.78 else "right"
@@ -1323,13 +1423,13 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
         fig.add_annotation(
             x=tau_red_f3,
             y=red_y,
-            text=f"紅燈攔截 {tau_red_f3 * 100:.2f}%",
+            text=f"紅燈 {tau_red_f3 * 100:.1f}%",
             showarrow=False,
             xanchor=red_anchor,
             xshift=red_shift,
             bgcolor=pill_bg,
             borderpad=2,
-            font=dict(size=12, color=tokens["red"]),
+            font=dict(size=11, color=tokens["red"]),
         )
 
     fig.add_trace(
@@ -1339,10 +1439,14 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
             mode="markers",
             marker=dict(size=16, color=tokens["marker_color"], line=dict(color=tokens["marker_ring"], width=2.5)),
             showlegend=False,
-            hovertemplate=f"預估詐騙風險: {prob * 100:.2f}%<extra></extra>",
+            hovertemplate=(
+                f"預估詐騙風險: {prob * 100:.2f}%<br>"
+                f"傳統門檻 F1: {f1_thr * 100:.2f}% ｜ 公平門檻 F3: {f3_thr * 100:.2f}%"
+                "<extra></extra>"
+            ),
         )
     )
-    prob_xanchor = "left" if prob < x_max * 0.12 else ("right" if prob > x_max * 0.88 else "center")
+    prob_xanchor = "left" if prob < x_max * 0.14 else ("right" if prob > x_max * 0.86 else "center")
     fig.add_annotation(
         x=prob,
         y=0.92,
@@ -1360,22 +1464,22 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
         borderpad=5,
         font=dict(size=12, color="#FFFFFF", family="JetBrains Mono, Noto Sans TC, sans-serif"),
     )
+    st.markdown('<div class="chart-heading">📈 這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）</div>', unsafe_allow_html=True)
     fig.update_layout(
-        title=dict(text="這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）", font=dict(size=14, color=tokens["text"])),
-        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%"),
+        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%", nticks=6),
         yaxis=dict(range=[-0.36, 1.38], visible=False),
     )
     apply_plotly_glass_layout(
         fig,
         tokens,
-        height=248,
-        margin=dict(l=22, r=22, t=46, b=46),
+        height=228,
+        margin=dict(l=12, r=12, t=22, b=42),
         showlegend=False,
         x_grid=True,
         y_grid=False,
         keep_annotation_colors=True,
     )
-    st.plotly_chart(fig, width="stretch", theme=None)
+    render_plotly(fig)
 
 
 def _format_attr_value(feat: str, val: object) -> str:
@@ -1437,7 +1541,7 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
             hovertemplate="%{y}：%{x:+.2f}% 風險影響<extra></extra>",
         )
     )
-    max_abs = max(0.5, float(df_attr["delta_pct"].abs().max()) * 1.32)
+    max_abs = max(0.5, float(df_attr["delta_pct"].abs().max()) * 1.34)
     fig.add_vline(x=0.0, line_color=tokens["text_muted"], line_width=1.5)
     fig.update_layout(
         xaxis=dict(
@@ -1445,18 +1549,18 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
             title="← 降低風險（保護因素） ｜ 拉高風險（可疑訊號） → （百分點）",
             zeroline=False,
         ),
-        yaxis=dict(title=""),
+        yaxis=dict(title="", automargin=True),
     )
     apply_plotly_glass_layout(
         fig,
         tokens,
-        height=max(260, 36 * len(df_attr) + 82),
-        margin=dict(l=18, r=48, t=18, b=48),
+        height=max(260, 36 * len(df_attr) + 78),
+        margin=dict(l=12, r=42, t=12, b=44),
         showlegend=False,
         x_grid=True,
         y_grid=False,
     )
-    st.plotly_chart(fig, width="stretch", theme=None)
+    render_plotly(fig)
 
 
 def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
@@ -2174,6 +2278,7 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
     for lvl in triage_levels:
         chart_rows.append({"分流層級": lvl, "策略": "傳統單一門檻 (F1)", "筆數": sum(1 for p in preds if p["f1_triage"] == lvl)})
         chart_rows.append({"分流層級": lvl, "策略": "本系統公平校準 (F3)", "筆數": sum(1 for p in preds if p["f3_triage"] == lvl)})
+    st.markdown('<div class="chart-heading">📊 傳統門檻 (F1) vs. 公平校準 (F3) 批次分流筆數對比</div>', unsafe_allow_html=True)
     fig_b = px.bar(
         pd.DataFrame(chart_rows),
         x="分流層級",
@@ -2181,7 +2286,6 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
         color="策略",
         barmode="group",
         text_auto=True,
-        title="傳統門檻 (F1) vs. 公平校準 (F3) 批次分流筆數對比",
         color_discrete_map={"傳統單一門檻 (F1)": "#94A3B8", "本系統公平校準 (F3)": tokens["primary"]},
         template=tokens["plotly_template"],
     )
@@ -2189,14 +2293,14 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
     apply_plotly_glass_layout(
         fig_b,
         tokens,
-        height=315,
-        margin=dict(l=24, r=24, t=68, b=36),
+        height=300,
+        margin=dict(l=16, r=16, t=42, b=36),
         horizontal_legend=True,
-        legend_y=1.04,
+        legend_y=1.06,
         x_grid=False,
         y_grid=True,
     )
-    st.plotly_chart(fig_b, width="stretch", theme=None)
+    render_plotly(fig_b)
 
     out_rows = []
     for i, pred in enumerate(preds):
@@ -2262,12 +2366,22 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             tone="teal",
         )
 
-    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+    render_glass_notice(
+        "💡 白話導讀：為什麼 F3 公平門檻能救回長輩？（怎麼看下面兩張圖）",
+        (
+            "<b>原本問題</b>：全齡共用同一條及格線（F1），就像拿同一套網購標準檢視生活習慣不同的長輩，導致 50 歲以上正常人誤擋率高達 <b>10.81%</b>（左圖紅柱遠高於銀行 5% 上限虛線）；而且就算只刪除年齡欄位（F2），AI 還是能從右圖這 6 項代理特徵偷猜出年齡。<br>"
+            "<b>本系統解法</b>：透過<b>後處理分群門檻最佳化 (Predictive Equality)</b>，讓未滿 50 歲與 50 歲以上各自對齊 5% 誤擋紅線，長輩誤殺立刻腰斬至 <b>4.82%</b>（公平指數躍升至 <b>0.9681</b>），且不犧牲抓詐能力。"
+        ),
+        "info",
+        tokens,
+    )
     c_left, c_right = st.columns(2, gap="medium")
     with c_left:
+        st.markdown('<div class="chart-heading">📊 正常申請人誤擋率 (%) 對比（虛線為銀行上限 5%）</div>', unsafe_allow_html=True)
         rows = []
         for ds_name, fobj in [("正常分布環境 (Base)", base_f), ("極端偏見環境 (Variant II)", var2_f)]:
-            for key, label in [("F1", "傳統門檻"), ("F2", "只刪年齡"), ("F3", "本系統 F3")]:
+            for key, label in [("F1", "F1 傳統"), ("F2", "F2 刪齡"), ("F3", "F3 本系統")]:
                 rows.append({"環境": ds_name, "審核策略": label, "年齡組": "50 歲以下", "誤擋率 (%)": fobj[key]["fpr_young"] * 100})
                 rows.append({"環境": ds_name, "審核策略": label, "年齡組": "50 歲以上", "誤擋率 (%)": fobj[key]["fpr_old"] * 100})
         df_fpr = pd.DataFrame(rows)
@@ -2278,28 +2392,27 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             color="年齡組",
             barmode="group",
             facet_col="環境",
-            title="正常申請人誤擋率 (%) 對比（虛線為銀行上限 5%）",
             color_discrete_map={"50 歲以下": tokens["primary"], "50 歲以上": tokens["red"]},
             template=tokens["plotly_template"],
         )
         fig.add_hline(y=5.0, line_dash="dash", line_color=tokens["text_muted"])
         fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1], font=dict(color=tokens["text"], size=13)))
         fig.update_xaxes(tickangle=0)
-        fig.update_layout(title=dict(y=0.96, yanchor="top"))
         apply_plotly_glass_layout(
             fig,
             tokens,
-            height=420,
-            margin=dict(l=26, r=20, t=115, b=46),
+            height=385,
+            margin=dict(l=18, r=14, t=72, b=42),
             horizontal_legend=True,
-            legend_y=1.15,
+            legend_y=1.14,
             x_grid=False,
             y_grid=True,
             keep_annotation_colors=True,
         )
-        st.plotly_chart(fig, width="stretch", theme=None)
+        render_plotly(fig)
 
     with c_right:
+        st.markdown('<div class="chart-heading">🔍 間接洩漏年齡的代理特徵 Top 6（刪年齡仍猜得到）</div>', unsafe_allow_html=True)
         proxy_df = pd.DataFrame(base_f["proxy_top6"]).copy()
         proxy_df["feature_zh"] = proxy_df["feature"].map(lambda c: PROXY_SHORT_ZH.get(c, FEATURE_ZH_MAP.get(c, c)))
         proxy_df = proxy_df.sort_values("corr_with_age50", key=abs, ascending=True)
@@ -2310,7 +2423,6 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             y="feature_zh",
             orientation="h",
             text="corr_lbl",
-            title="間接洩漏年齡的代理特徵 Top 6（刪年齡仍猜得到）",
             labels={"corr_with_age50": "與「50 歲以上」的關聯強度", "feature_zh": ""},
             color="corr_with_age50",
             color_continuous_scale="RdBu_r",
@@ -2322,17 +2434,17 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             textfont=dict(color=tokens["text"], size=12),
             cliponaxis=False,
         )
-        fig_p.update_xaxes(range=[-0.84, 0.68])
-        fig_p.update_yaxes(ticklabelstandoff=10)
+        fig_p.update_xaxes(range=[-0.86, 0.68])
+        fig_p.update_yaxes(ticklabelstandoff=8, automargin=True)
         apply_plotly_glass_layout(
             fig_p,
             tokens,
-            height=420,
-            margin=dict(l=20, r=42, t=72, b=46),
+            height=385,
+            margin=dict(l=14, r=28, t=28, b=42),
             x_grid=True,
             y_grid=False,
         )
-        st.plotly_chart(fig_p, width="stretch", theme=None)
+        render_plotly(fig_p)
 
     with st.expander("查看原始高解析度公平性審計圖表 (Plot 09 & Plot 10)"):
         p1, p2 = st.columns(2)
@@ -2432,6 +2544,15 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
                 unsafe_allow_html=True,
             )
 
+        render_glass_notice(
+            "💡 白話導讀：這張手肘曲線怎麼看？為什麼偏偏選 K = 5？",
+            (
+                "我們只讓 AI 記住「正常開戶長什麼樣子」並自動分群：分太少群會太粗略、分太多群又太瑣碎；從曲線來看，在 <b>K = 5</b> 處剛好出現「<b>手肘轉折點 (Elbow Point)</b>」——再往後增加群數，誤差下降幅度已明顯趨緩。因此選定 <b>Normal-Only K-Means (K=5)</b>，新申請人距離這 5 個正常群心越遠 (<code class='mono'>d_min</code> 越大)，代表行為越反常。"
+            ),
+            "info",
+            tokens,
+        )
+        st.markdown('<div class="chart-heading">📐 Stage 1 正常行為流形 K-Means 群數選擇手肘曲線（WCSS vs. K）</div>', unsafe_allow_html=True)
         wcss_dict = summary["stage1_kmeans"]["wcss_by_k"]
         wcss_df = pd.DataFrame(
             [{"K": int(k), "WCSS": float(v), "狀態": "最佳群數 K=5（手肘轉折）" if int(k) == 5 else "候選群數"} for k, v in wcss_dict.items()]
@@ -2456,35 +2577,43 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
         fig_elbow.add_annotation(
             x=5,
             y=wcss_k5,
-            text="<b>選定最佳分群數 K = 5</b>",
+            text="<b>最佳手肘點 K = 5</b>",
             showarrow=True,
             arrowhead=2,
-            ax=45,
-            ay=-32,
+            ax=42,
+            ay=-30,
             bgcolor=tokens["primary"],
             bordercolor=tokens["primary"],
             borderpad=5,
             font=dict(size=12, color="#FFFFFF"),
         )
         fig_elbow.update_layout(
-            title=dict(text="Stage 1 正常行為流形 K-Means 群數選擇手肘曲線（WCSS vs. K）", font=dict(size=14, color=tokens["text"])),
             xaxis=dict(title="分群數量 K", dtick=1),
-            yaxis=dict(title="群內誤差平方和 (WCSS)"),
+            yaxis=dict(title="群內誤差平方和 (WCSS)", automargin=True),
         )
         apply_plotly_glass_layout(
             fig_elbow,
             tokens,
-            height=300,
-            margin=dict(l=28, r=28, t=54, b=42),
+            height=290,
+            margin=dict(l=18, r=18, t=22, b=42),
             showlegend=False,
             x_grid=True,
             y_grid=True,
             keep_annotation_colors=True,
         )
-        st.plotly_chart(fig_elbow, width="stretch", theme=None)
+        render_plotly(fig_elbow)
 
     with sub1:
         st.markdown("#### 1. 未修補「未填寫欄位 (-1 / 負值)」前的統計失真幅度")
+        render_glass_notice(
+            "💡 白話導讀：為什麼第一步要先修補缺漏值 (-1)？",
+            (
+                "銀行表單裡沒填的欄位常被系統記成 <code class='mono'>-1</code> 或負數；如果直接拿去算平均，會把原本「平均住了 5 年」拉低成「1 年多」（如下圖平均數失真高達 <b>-76.32%</b>），讓 AI 從起點就學歪。透過 <b>哨兵值隔離 ＋ 僅訓練集管線 (Train-Only ColumnTransformer)</b>，同時保留合法負值（如信用分）並杜絕未來資訊洩漏。"
+            ),
+            "info",
+            tokens,
+        )
+        st.markdown('<div class="chart-heading">🧹 隱性缺值 (-1 / 負數) 造成的平均數低估失真幅度 (%)</div>', unsafe_allow_html=True)
         contam_raw = pd.DataFrame(summary["stage0_contamination"]).copy()
         contam_plot = contam_raw[contam_raw["mean_distortion_pct"].abs() > 0.01].copy()
         contam_plot["feature_zh"] = contam_plot["column"].map(lambda c: PROXY_SHORT_ZH.get(c, FEATURE_ZH_MAP.get(c, c)))
@@ -2496,15 +2625,15 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             y="feature_zh",
             orientation="h",
             text="lbl",
-            title="隱性缺值 (-1 / 負數) 造成的平均數低估失真幅度 (%)",
             labels={"mean_distortion_pct": "平均數失真百分比 (%)", "feature_zh": ""},
             color_discrete_sequence=[tokens["red"]],
             template=tokens["plotly_template"],
         )
         fig_distort.update_traces(textposition="outside", textfont=dict(color=tokens["text"], size=12), cliponaxis=False)
-        fig_distort.update_xaxes(range=[-95, 10])
-        apply_plotly_glass_layout(fig_distort, tokens, height=280, margin=dict(l=20, r=32, t=54, b=40), showlegend=False, x_grid=True, y_grid=False)
-        st.plotly_chart(fig_distort, width="stretch", theme=None)
+        fig_distort.update_xaxes(range=[-98, 10])
+        fig_distort.update_yaxes(automargin=True)
+        apply_plotly_glass_layout(fig_distort, tokens, height=270, margin=dict(l=14, r=24, t=20, b=40), showlegend=False, x_grid=True, y_grid=False)
+        render_plotly(fig_distort)
 
         contam_df = contam_raw.copy()
         contam_df["column"] = contam_df["column"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
@@ -2533,6 +2662,15 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
 
     with sub2:
         st.markdown("#### 1. 五種 AI 模型盲測表現比較（在誤擋率 ≤ 5% 條件下的詐騙攔獲率）")
+        render_glass_notice(
+            "💡 白話導讀：為什麼最後選 HistGBM？為什麼先把誤擋鎖定在 5%？",
+            (
+                "如果把防詐警戒線拉太高，雖能攔到更多詐騙，卻會擋掉一大堆好人、讓客服電話被打爆。銀行實務會先訂出一條「<b>正常人誤擋率最多 5%</b>」的紅線，再把五大模型放在完全沒見過的最新月份盲測（<b>Month 6 校準 → Month 7 盲測＋滾動時序驗證</b>）——結果 <b>HistGBM</b> 在這條紅線下抓詐率最高（<b>55.53%</b>）、體積只有 <b>0.36 MB</b>，且單筆試算只需約 <b>45 ms</b>。"
+            ),
+            "info",
+            tokens,
+        )
+        st.markdown('<div class="chart-heading">🏆 模擬上線新案件的詐騙攔獲率比較（HistGBM 表現最佳）</div>', unsafe_allow_html=True)
         m_df = pd.DataFrame(summary["stage2_models_m7_test"]).drop(columns=["cm"], errors="ignore")
         fig_m = px.bar(
             m_df.sort_values("recall_at_5fpr", ascending=True),
@@ -2540,8 +2678,7 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             y="model",
             orientation="h",
             text_auto=".4f",
-            title="模擬上線新案件的詐騙攔獲率比較（HistGBM 表現最佳）",
-            labels={"recall_at_5fpr": "5% 誤擋率下詐騙攔獲率", "model": "模型", "roc_auc": "ROC-AUC"},
+            labels={"recall_at_5fpr": "5% 誤擋率下詐騙攔獲率", "model": "", "roc_auc": "ROC-AUC"},
             color="roc_auc",
             color_continuous_scale=[[0.0, "#60A5FA"], [0.5, "#2563EB"], [1.0, "#1E40AF"]],
             template=tokens["plotly_template"],
@@ -2551,19 +2688,21 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             textfont=dict(color=tokens["text"], size=12),
             cliponaxis=False,
         )
-        fig_m.update_xaxes(range=[0.0, 0.66])
+        fig_m.update_xaxes(range=[0.0, 0.68])
+        fig_m.update_yaxes(automargin=True)
         apply_plotly_glass_layout(
             fig_m,
             tokens,
-            height=340,
-            margin=dict(l=24, r=42, t=56, b=42),
+            height=320,
+            margin=dict(l=16, r=32, t=22, b=40),
             x_grid=True,
             y_grid=False,
         )
-        st.plotly_chart(fig_m, width="stretch", theme=None)
+        render_plotly(fig_m)
 
         cm_col, cv_col = st.columns(2, gap="medium")
         with cm_col:
+            st.markdown('<div class="chart-heading">🧮 HistGBM Month 7 盲測混淆矩陣 (N=96,843)</div>', unsafe_allow_html=True)
             hist_rec = next((r for r in summary["stage2_models_m7_test"] if "HistGBM" in r["model"]), summary["stage2_models_m7_test"][0])
             cm = hist_rec["cm"]
             z_vals = [[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]]
@@ -2574,7 +2713,7 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             fig_cm = go.Figure(
                 go.Heatmap(
                     z=[[0.15, 0.42], [0.28, 0.92]],
-                    x=["模型預測：放行 (0)", "模型預測：攔截 (1)"],
+                    x=["預測：放行 (0)", "預測：攔截 (1)"],
                     y=["真實正常 (0)", "真實詐騙 (1)"],
                     text=text_vals,
                     texttemplate="%{text}",
@@ -2585,12 +2724,12 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
                     hovertemplate="%{y} / %{x}<br>案件數: %{customdata:,}<extra></extra>",
                 )
             )
-            fig_cm.update_yaxes(autorange="reversed")
-            fig_cm.update_layout(title=dict(text="HistGBM Month 7 盲測混淆矩陣 (N=96,843)", font=dict(size=14, color=tokens["text"])))
-            apply_plotly_glass_layout(fig_cm, tokens, height=320, margin=dict(l=24, r=24, t=54, b=40), showlegend=False, x_grid=False, y_grid=False)
-            st.plotly_chart(fig_cm, width="stretch", theme=None)
+            fig_cm.update_yaxes(autorange="reversed", automargin=True)
+            apply_plotly_glass_layout(fig_cm, tokens, height=300, margin=dict(l=16, r=16, t=20, b=36), showlegend=False, x_grid=False, y_grid=False)
+            render_plotly(fig_cm)
 
         with cv_col:
+            st.markdown('<div class="chart-heading">📈 跨月份滾動時序驗證 (Rolling Temporal CV) 抓詐穩定度</div>', unsafe_allow_html=True)
             tcv_df = pd.DataFrame(summary["stage2_temporal_cv"]).copy()
             tcv_df["model_lbl"] = tcv_df["model"].map(lambda m: "HistGBM (本系統)" if "HistGBM" in m else "邏輯迴歸 (Baseline)")
             fig_tcv = px.line(
@@ -2600,16 +2739,14 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
                 color="model_lbl",
                 markers=True,
                 text=tcv_df["recall_at_5fpr"].map(lambda v: f"{v:.1%}"),
-                title="跨月份滾動時序驗證 (Rolling Temporal CV) 抓詐穩定度",
                 labels={"fold": "時序滾動視窗", "recall_at_5fpr": "5% 誤擋下抓詐率", "model_lbl": "模型"},
                 color_discrete_map={"HistGBM (本系統)": tokens["primary"], "邏輯迴歸 (Baseline)": "#94A3B8"},
                 template=tokens["plotly_template"],
             )
-            fig_tcv.update_layout(title=dict(y=0.96, yanchor="top"))
             fig_tcv.update_traces(textposition="top center", textfont=dict(color=tokens["text"], size=11), line=dict(width=2.8), marker=dict(size=9))
-            fig_tcv.update_yaxes(range=[0.48, 0.60], tickformat=".0%")
-            apply_plotly_glass_layout(fig_tcv, tokens, height=320, margin=dict(l=24, r=24, t=90, b=40), horizontal_legend=True, legend_y=1.02, x_grid=True, y_grid=True)
-            st.plotly_chart(fig_tcv, width="stretch", theme=None)
+            fig_tcv.update_yaxes(range=[0.48, 0.60], tickformat=".0%", automargin=True)
+            apply_plotly_glass_layout(fig_tcv, tokens, height=300, margin=dict(l=16, r=16, t=44, b=36), horizontal_legend=True, legend_y=1.06, x_grid=True, y_grid=True)
+            render_plotly(fig_tcv)
 
         m_df_disp = m_df.rename(
             columns={
@@ -2655,6 +2792,7 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             show_figure("07_ablation_and_confusion_triage.png", "Plot 07: 特徵消融、混淆矩陣與三層分流")
 
     with sub3:
+        st.markdown('<div class="chart-heading">🔍 全系統 Permutation Importance 關鍵防詐特徵 Top 12</div>', unsafe_allow_html=True)
         imp_raw = pd.DataFrame(summary["stage3_top12_permutation_importance"]).copy()
         imp_raw["feature_zh"] = imp_raw["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
         imp_plot = imp_raw.sort_values("importance_mean", ascending=True).copy()
@@ -2665,15 +2803,15 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             y="feature_zh",
             orientation="h",
             text="lbl",
-            title="全系統 Permutation Importance 關鍵防詐特徵 Top 12",
             labels={"importance_mean": "排列打亂後 ROC-AUC 下降量（越高越重要）", "feature_zh": ""},
             color_discrete_sequence=[tokens["primary"]],
             template=tokens["plotly_template"],
         )
         fig_imp.update_traces(textposition="outside", textfont=dict(color=tokens["text"], size=11), cliponaxis=False)
-        fig_imp.update_xaxes(range=[0.0, float(imp_plot["importance_mean"].max()) * 1.22])
-        apply_plotly_glass_layout(fig_imp, tokens, height=360, margin=dict(l=20, r=40, t=54, b=42), showlegend=False, x_grid=True, y_grid=False)
-        st.plotly_chart(fig_imp, width="stretch", theme=None)
+        fig_imp.update_xaxes(range=[0.0, float(imp_plot["importance_mean"].max()) * 1.24])
+        fig_imp.update_yaxes(automargin=True)
+        apply_plotly_glass_layout(fig_imp, tokens, height=345, margin=dict(l=14, r=32, t=18, b=40), showlegend=False, x_grid=True, y_grid=False)
+        render_plotly(fig_imp)
 
         c1, c2 = st.columns(2)
         with c1:
@@ -2759,26 +2897,18 @@ def main() -> None:
     if "dark_mode" not in st.session_state:
         st.session_state["dark_mode"] = False
 
-    top_l, btn_light, btn_dark = st.columns([3.6, 0.85, 0.85], vertical_alignment="center")
+    is_dark_cur = bool(st.session_state["dark_mode"])
+    top_l, btn_theme = st.columns([4.15, 1.15], vertical_alignment="center")
     with top_l:
         st.caption("🛡️ 國立臺北教育大學 AI 競賽｜AI 程式設計組（200 萬筆實證防詐與公平性系統）")
-    with btn_light:
+    with btn_theme:
         if st.button(
-            "☀️ 淺色模式",
-            type="secondary" if st.session_state["dark_mode"] else "primary",
+            "☀️ 切換淺色模式" if is_dark_cur else "🌙 切換深色模式",
+            type="primary" if is_dark_cur else "secondary",
             width="stretch",
-            key="theme_btn_light",
+            key="theme_toggle_btn",
         ):
-            st.session_state["dark_mode"] = False
-            st.rerun()
-    with btn_dark:
-        if st.button(
-            "🌙 深色模式",
-            type="primary" if st.session_state["dark_mode"] else "secondary",
-            width="stretch",
-            key="theme_btn_dark",
-        ):
-            st.session_state["dark_mode"] = True
+            st.session_state["dark_mode"] = not is_dark_cur
             st.rerun()
 
     tokens = get_theme_tokens(is_dark=bool(st.session_state["dark_mode"]))
