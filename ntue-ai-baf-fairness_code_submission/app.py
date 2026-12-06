@@ -77,77 +77,276 @@ FEATURE_ZH_MAP = {
     "bank_branch_count_8w": "8 週往來分行次數",
 }
 
-PLOTLY_FONT = dict(family="Noto Sans TC, Microsoft JhengHei, Inter, sans-serif", size=13, color="#0F172A")
+
+def get_theme_tokens(is_dark: bool) -> dict:
+    """Return cohesive Light (default) or Dark FinTech theme palette."""
+    if is_dark:
+        return {
+            "is_dark": True,
+            "app_bg": "#0B1120",
+            "surface": "#1E293B",
+            "surface_alt": "#0F172A",
+            "border": "#334155",
+            "input_border": "#475569",
+            "text": "#F1F5F9",
+            "text_muted": "#94A3B8",
+            "primary": "#0D9488",
+            "primary_hover": "#14B8A6",
+            "primary_text": "#FFFFFF",
+            "primary_soft": "#134E4A",
+            "primary_soft_text": "#99F6E4",
+            "code_bg": "#0F172A",
+            "code_text": "#5EEAD4",
+            "tab_active_bg": "#1E293B",
+            "tab_active_text": "#5EEAD4",
+            "rescue_bg": "linear-gradient(90deg, #064E3B 0%, #0F2F2C 100%)",
+            "rescue_border": "#14B8A6",
+            "rescue_title": "#5EEAD4",
+            "rescue_text": "#D1FAE5",
+            "gain_bg": "#172554",
+            "gain_border": "#3B82F6",
+            "gain_title": "#93C5FD",
+            "gain_text": "#DBEAFE",
+            "chip_teal_bg": "#134E4A",
+            "chip_teal_text": "#99F6E4",
+            "chip_teal_border": "#0F766E",
+            "chip_amber_bg": "#78350F",
+            "chip_amber_text": "#FDE68A",
+            "chip_amber_border": "#B45309",
+            "chip_red_bg": "#7F1D1D",
+            "chip_red_text": "#FECACA",
+            "chip_red_border": "#B91C1C",
+            "pill_green_bg": "#14532D",
+            "pill_green_text": "#BBF7D0",
+            "pill_green_border": "#22C55E",
+            "pill_yellow_bg": "#78350F",
+            "pill_yellow_text": "#FDE68A",
+            "pill_yellow_border": "#F59E0B",
+            "pill_red_bg": "#7F1D1D",
+            "pill_red_text": "#FECACA",
+            "pill_red_border": "#EF4444",
+            "plotly_template": "plotly_dark",
+            "plotly_grid": "#334155",
+            "plotly_bg": "#0F172A",
+            "marker_color": "#F8FAFC",
+            "marker_ring": "#0F172A",
+            "vrect_opacity": 0.22,
+            "card_shadow": "0 4px 12px rgba(0, 0, 0, 0.28)",
+        }
+    return {
+        "is_dark": False,
+        "app_bg": "#F8FAFC",
+        "surface": "#FFFFFF",
+        "surface_alt": "#F1F5F9",
+        "border": "#E2E8F0",
+        "input_border": "#CBD5E1",
+        "text": "#0F172A",
+        "text_muted": "#475569",
+        "primary": "#0F766E",
+        "primary_hover": "#115E59",
+        "primary_text": "#FFFFFF",
+        "primary_soft": "#CCFBF1",
+        "primary_soft_text": "#115E59",
+        "code_bg": "#E2E8F0",
+        "code_text": "#0F172A",
+        "tab_active_bg": "#FFFFFF",
+        "tab_active_text": "#0F766E",
+        "rescue_bg": "linear-gradient(90deg, #ECFDF5 0%, #F0FDFA 100%)",
+        "rescue_border": "#5EEAD4",
+        "rescue_title": "#0F766E",
+        "rescue_text": "#134E4A",
+        "gain_bg": "#EFF6FF",
+        "gain_border": "#93C5FD",
+        "gain_title": "#1D4ED8",
+        "gain_text": "#1E3A8A",
+        "chip_teal_bg": "#CCFBF1",
+        "chip_teal_text": "#115E59",
+        "chip_teal_border": "#99F6E4",
+        "chip_amber_bg": "#FEF3C7",
+        "chip_amber_text": "#92400E",
+        "chip_amber_border": "#FDE68A",
+        "chip_red_bg": "#FEE2E2",
+        "chip_red_text": "#991B1B",
+        "chip_red_border": "#FCA5A5",
+        "pill_green_bg": "#DCFCE7",
+        "pill_green_text": "#166534",
+        "pill_green_border": "#86EFAC",
+        "pill_yellow_bg": "#FEF3C7",
+        "pill_yellow_text": "#92400E",
+        "pill_yellow_border": "#FCD34D",
+        "pill_red_bg": "#FEE2E2",
+        "pill_red_text": "#991B1B",
+        "pill_red_border": "#FCA5A5",
+        "plotly_template": "plotly_white",
+        "plotly_grid": "#E2E8F0",
+        "plotly_bg": "#FFFFFF",
+        "marker_color": "#0F172A",
+        "marker_ring": "#FFFFFF",
+        "vrect_opacity": 0.48,
+        "card_shadow": "0 2px 6px rgba(15, 23, 42, 0.05)",
+    }
 
 
-def inject_custom_css() -> None:
+def _plotly_font(tokens: dict) -> dict:
+    return dict(
+        family="Noto Sans TC, Microsoft JhengHei, Inter, sans-serif",
+        size=13,
+        color=tokens["text"],
+    )
+
+
+def inject_custom_css(t: dict) -> None:
     st.markdown(
-        """
+        f"""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;700&display=swap');
 
-        html, body, [class*="css"] {
+        /* Force explicit canvas & text colors regardless of host browser / Streamlit Cloud theme */
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], section.main {{
+            background-color: {t['app_bg']} !important;
+            color: {t['text']} !important;
+        }}
+        html, body, [class*="css"] {{
             font-family: "Noto Sans TC", "Microsoft JhengHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-            color: #0F172A;
-        }
-        code, pre, .mono {
+            color: {t['text']};
+        }}
+        h1, h2, h3, h4, h5, h6, p, label, span, [data-testid="stMarkdownContainer"] {{
+            color: {t['text']};
+        }}
+        [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{
+            color: {t['text_muted']} !important;
+        }}
+        code, pre, .mono, code.mono {{
             font-family: "JetBrains Mono", Consolas, monospace;
-        }
-        /* Hide default Streamlit dev chrome for clean product look */
-        [data-testid="stAppDeployButton"], #MainMenu, footer {
+            background-color: {t['code_bg']} !important;
+            color: {t['code_text']} !important;
+            padding: 1px 6px;
+            border-radius: 5px;
+        }}
+        /* Hide default Streamlit header bar & dev chrome so top switcher is never clipped */
+        header[data-testid="stHeader"], [data-testid="stAppDeployButton"], #MainMenu, footer {{
             display: none !important;
-        }
-        .block-container {
+        }}
+        .block-container {{
             max-width: 1280px;
-            padding-top: 1.2rem;
+            padding-top: 1.4rem !important;
             padding-bottom: 2.5rem;
-        }
-        /* Hero Header */
-        .hero-banner {
+        }}
+
+        /* Force Primary & Secondary Buttons to match FinTech Teal (never Streamlit red) */
+        button[kind="primary"], [data-testid="stBaseButton-primary"] {{
+            background-color: {t['primary']} !important;
+            border-color: {t['primary']} !important;
+            color: {t['primary_text']} !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+        }}
+        button[kind="primary"] *, [data-testid="stBaseButton-primary"] * {{
+            color: {t['primary_text']} !important;
+        }}
+        button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover {{
+            background-color: {t['primary_hover']} !important;
+            border-color: {t['primary_hover']} !important;
+        }}
+        button[kind="secondary"], [data-testid="stBaseButton-secondary"], [data-testid="stDownloadButton"] button {{
+            background-color: {t['surface']} !important;
+            border: 1px solid {t['input_border']} !important;
+            color: {t['text']} !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+        }}
+        button[kind="secondary"] *, [data-testid="stBaseButton-secondary"] *, [data-testid="stDownloadButton"] button * {{
+            color: {t['text']} !important;
+        }}
+        button[kind="secondary"]:hover, [data-testid="stBaseButton-secondary"]:hover {{
+            border-color: {t['primary']} !important;
+            color: {t['primary']} !important;
+        }}
+
+        /* Widgets: Selectbox, Number Input, Expander, Radio, File Uploader */
+        [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"] {{
+            background-color: {t['surface']} !important;
+            border-color: {t['input_border']} !important;
+            color: {t['text']} !important;
+        }}
+        [data-baseweb="select"] span, [data-baseweb="select"] input, [data-baseweb="input"] input {{
+            color: {t['text']} !important;
+        }}
+        div[data-baseweb="popover"], div[data-baseweb="popover"] ul, ul[role="listbox"] {{
+            background-color: {t['surface']} !important;
+            color: {t['text']} !important;
+            border: 1px solid {t['border']} !important;
+        }}
+        li[role="option"] {{
+            background-color: {t['surface']} !important;
+            color: {t['text']} !important;
+        }}
+        li[role="option"]:hover, li[aria-selected="true"] {{
+            background-color: {t['primary_soft']} !important;
+            color: {t['primary_soft_text']} !important;
+        }}
+        [data-testid="stExpander"] {{
+            background-color: {t['surface']} !important;
+            border: 1px solid {t['border']} !important;
+            border-radius: 12px !important;
+        }}
+        [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {{
+            color: {t['text']} !important;
+        }}
+        [data-testid="stFileUploaderDropzone"] {{
+            background-color: {t['surface']} !important;
+            border: 1px dashed {t['input_border']} !important;
+            color: {t['text']} !important;
+        }}
+
+        /* Hero Header - locked bright contrast in both Light and Dark modes */
+        .hero-banner, [data-testid="stMarkdownContainer"] .hero-banner {{
             background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
-            color: #F8FAFC;
+            color: #F8FAFC !important;
             padding: 20px 26px;
             border-radius: 14px;
             margin-bottom: 14px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-        }
-        .hero-badge {
+            border: 1px solid {t['border']};
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+        }}
+        .hero-banner .hero-badge, [data-testid="stMarkdownContainer"] .hero-banner .hero-badge {{
             display: inline-block;
             background: rgba(20, 184, 166, 0.22);
-            color: #99F6E4;
+            color: #99F6E4 !important;
             border: 1px solid rgba(153, 246, 228, 0.35);
             padding: 3px 10px;
             border-radius: 999px;
             font-size: 0.78rem;
             font-weight: 600;
             margin-bottom: 8px;
-        }
-        .hero-title {
-            font-size: 1.6rem;
+        }}
+        .hero-banner .hero-title, [data-testid="stMarkdownContainer"] .hero-banner .hero-title {{
+            font-size: 1.65rem;
             font-weight: 700;
             line-height: 1.3;
             margin: 0 0 6px 0;
-            color: #FFFFFF;
-        }
-        .hero-sub {
+            color: #FFFFFF !important;
+        }}
+        .hero-banner .hero-sub, [data-testid="stMarkdownContainer"] .hero-banner .hero-sub {{
             font-size: 0.93rem;
-            color: #CBD5E1;
+            color: #CBD5E1 !important;
             margin: 0;
             line-height: 1.55;
-        }
+        }}
+
         /* Tabs evenly spread across full width */
         div[data-testid="stTabs"] [role="tablist"],
-        .stTabs [data-baseweb="tab-list"] {
+        .stTabs [data-baseweb="tab-list"] {{
             display: flex !important;
             width: 100% !important;
             justify-content: space-between !important;
             gap: 8px !important;
-            border-bottom: 2px solid #E2E8F0 !important;
+            border-bottom: 2px solid {t['border']} !important;
             padding-bottom: 0 !important;
-        }
+        }}
         div[data-testid="stTabs"] [role="tab"],
         .stTabs button[data-baseweb="tab"],
-        .stTabs [data-baseweb="tab"] {
+        .stTabs [data-baseweb="tab"] {{
             flex: 1 1 0% !important;
             max-width: none !important;
             justify-content: center !important;
@@ -157,24 +356,28 @@ def inject_custom_css() -> None:
             border-radius: 10px 10px 0 0 !important;
             font-size: 0.96rem !important;
             font-weight: 600 !important;
-            color: #475569 !important;
+            color: {t['text_muted']} !important;
             background-color: transparent !important;
             white-space: nowrap !important;
-        }
-        div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        }}
+        div[data-testid="stTabs"] [role="tab"] p {{
+            color: inherit !important;
+        }}
+        div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {{
             display: none !important;
-        }
+        }}
         div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
-        .stTabs [aria-selected="true"] {
-            background-color: #FFFFFF !important;
-            color: #0F766E !important;
-            border: 1px solid #E2E8F0 !important;
-            border-bottom: 3px solid #0F766E !important;
-        }
+        .stTabs [aria-selected="true"] {{
+            background-color: {t['tab_active_bg']} !important;
+            color: {t['tab_active_text']} !important;
+            border: 1px solid {t['border']} !important;
+            border-bottom: 3px solid {t['tab_active_text']} !important;
+        }}
+
         /* Equal-height KPI cards */
-        .kpi-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
+        .kpi-card {{
+            background: {t['surface']};
+            border: 1px solid {t['border']};
             border-radius: 12px;
             padding: 15px 18px;
             min-height: 124px;
@@ -182,23 +385,23 @@ def inject_custom_css() -> None:
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-        }
-        .kpi-label {
+            box-shadow: {t['card_shadow']};
+        }}
+        .kpi-label {{
             font-size: 0.84rem;
             font-weight: 600;
-            color: #475569;
+            color: {t['text_muted']};
             margin-bottom: 4px;
             white-space: nowrap;
-        }
-        .kpi-value {
+        }}
+        .kpi-value {{
             font-size: 1.5rem;
             font-weight: 700;
-            color: #0F172A;
+            color: {t['text']};
             line-height: 1.25;
             margin: 2px 0;
-        }
-        .kpi-sub {
+        }}
+        .kpi-sub {{
             display: inline-block;
             font-size: 0.79rem;
             font-weight: 600;
@@ -207,119 +410,122 @@ def inject_custom_css() -> None:
             width: fit-content;
             margin-top: 4px;
             white-space: nowrap;
-        }
-        .kpi-sub-neutral { background: #F1F5F9; color: #475569; }
-        .kpi-sub-teal { background: #CCFBF1; color: #115E59; }
-        .kpi-sub-amber { background: #FEF3C7; color: #92400E; }
-        .kpi-sub-red { background: #FEE2E2; color: #991B1B; }
+        }}
+        .kpi-sub-neutral {{ background: {t['surface_alt']}; color: {t['text_muted']}; }}
+        .kpi-sub-teal {{ background: {t['chip_teal_bg']}; color: {t['chip_teal_text']}; }}
+        .kpi-sub-amber {{ background: {t['chip_amber_bg']}; color: {t['chip_amber_text']}; }}
+        .kpi-sub-red {{ background: {t['chip_red_bg']}; color: {t['chip_red_text']}; }}
+
         /* Profile Strip */
-        .profile-strip {
+        .profile-strip {{
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
+            background: {t['surface']};
+            border: 1px solid {t['border']};
             border-radius: 12px;
             padding: 11px 16px;
             margin: 10px 0 12px 0;
             align-items: center;
-        }
-        .chip {
+            box-shadow: {t['card_shadow']};
+        }}
+        .chip {{
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: #F1F5F9;
-            color: #1E293B;
-            border: 1px solid #E2E8F0;
+            background: {t['surface_alt']};
+            color: {t['text']};
+            border: 1px solid {t['border']};
             border-radius: 8px;
             padding: 4px 10px;
             font-size: 0.83rem;
             font-weight: 500;
-        }
-        .chip-teal {
-            background: #CCFBF1;
-            color: #115E59;
-            border-color: #99F6E4;
-        }
-        .chip-amber {
-            background: #FEF3C7;
-            color: #92400E;
-            border-color: #FDE68A;
-        }
-        .callout-rescue {
-            background: linear-gradient(90deg, #ECFDF5 0%, #F0FDFA 100%);
-            border: 1px solid #5EEAD4;
-            border-left: 6px solid #0F766E;
+        }}
+        .chip-teal {{
+            background: {t['chip_teal_bg']};
+            color: {t['chip_teal_text']};
+            border-color: {t['chip_teal_border']};
+        }}
+        .chip-amber {{
+            background: {t['chip_amber_bg']};
+            color: {t['chip_amber_text']};
+            border-color: {t['chip_amber_border']};
+        }}
+        .callout-rescue {{
+            background: {t['rescue_bg']};
+            border: 1px solid {t['rescue_border']};
+            border-left: 6px solid {t['primary']};
             border-radius: 12px;
             padding: 15px 18px;
             margin: 10px 0 14px 0;
-        }
-        .callout-gain {
-            background: #EFF6FF;
-            border: 1px solid #93C5FD;
-            border-left: 6px solid #1D4ED8;
+        }}
+        .callout-gain {{
+            background: {t['gain_bg']};
+            border: 1px solid {t['gain_border']};
+            border-left: 6px solid {t['gain_title']};
             border-radius: 12px;
             padding: 15px 18px;
             margin: 10px 0 14px 0;
-        }
-        .decision-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
+        }}
+        .decision-card {{
+            background: {t['surface']};
+            border: 1px solid {t['border']};
             border-radius: 14px;
             padding: 18px 20px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            box-shadow: {t['card_shadow']};
             height: 100%;
-        }
-        .decision-card-f1 {
+        }}
+        .decision-card-f1 {{
             border-top: 4px solid #64748B;
-        }
-        .decision-card-f3 {
-            border-top: 4px solid #0F766E;
-        }
-        .card-header-row {
+        }}
+        .decision-card-f3 {{
+            border-top: 4px solid {t['primary']};
+        }}
+        .card-header-row {{
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
             gap: 8px;
-        }
-        .card-title {
+        }}
+        .card-title {{
             font-size: 1.02rem;
             font-weight: 700;
-            color: #0F172A;
+            color: {t['text']};
             white-space: nowrap;
-        }
-        .pill {
+        }}
+        .pill {{
             display: inline-block;
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.82rem;
             font-weight: 700;
             white-space: nowrap;
-        }
-        .pill-green { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
-        .pill-yellow { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
-        .pill-red { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
-        .card-meta {
+        }}
+        .pill-green {{ background: {t['pill_green_bg']}; color: {t['pill_green_text']}; border: 1px solid {t['pill_green_border']}; }}
+        .pill-yellow {{ background: {t['pill_yellow_bg']}; color: {t['pill_yellow_text']}; border: 1px solid {t['pill_yellow_border']}; }}
+        .pill-red {{ background: {t['pill_red_bg']}; color: {t['pill_red_text']}; border: 1px solid {t['pill_red_border']}; }}
+        .card-meta {{
             font-size: 0.9rem;
-            color: #334155;
+            color: {t['text']};
             line-height: 1.65;
-        }
-        .info-panel {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
+        }}
+        .info-panel {{
+            background: {t['surface']};
+            border: 1px solid {t['border']};
             border-radius: 12px;
             padding: 12px 16px;
             margin-top: 4px;
-        }
-        .form-section-title {
+            box-shadow: {t['card_shadow']};
+        }}
+        .form-section-title {{
             font-size: 0.96rem;
             font-weight: 700;
-            color: #0F766E;
-            border-bottom: 1px solid #E2E8F0;
+            color: {t['primary_soft_text'] if t['is_dark'] else t['primary']};
+            border-bottom: 1px solid {t['border']};
             padding-bottom: 6px;
             margin-bottom: 10px;
-        }
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -397,7 +603,7 @@ def _triage_pill_class(triage: str) -> str:
     return "pill-green"
 
 
-def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
+def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) -> None:
     prob = float(res["fraud_prob"])
     f1_thr = float(res["f1_threshold"])
     f3_thr = float(res["f3_threshold"])
@@ -417,20 +623,20 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
 
     x_max = max(prob * 1.25, f1_thr * 1.4, f3_thr * 1.4, tau_red_f3 * 1.15, 0.14)
     x_max = min(1.0, x_max)
+    v_op = float(tokens["vrect_opacity"])
 
     fig = go.Figure()
-    fig.add_vrect(x0=0.0, x1=min(tau_yel_f3, x_max), fillcolor="#DCFCE7", opacity=0.45, line_width=0)
+    fig.add_vrect(x0=0.0, x1=min(tau_yel_f3, x_max), fillcolor="#22C55E" if tokens["is_dark"] else "#DCFCE7", opacity=v_op, line_width=0)
     if tau_red_f3 > tau_yel_f3:
-        fig.add_vrect(x0=tau_yel_f3, x1=min(tau_red_f3, x_max), fillcolor="#FEF3C7", opacity=0.55, line_width=0)
+        fig.add_vrect(x0=tau_yel_f3, x1=min(tau_red_f3, x_max), fillcolor="#F59E0B" if tokens["is_dark"] else "#FEF3C7", opacity=v_op, line_width=0)
     if x_max > tau_red_f3:
-        fig.add_vrect(x0=tau_red_f3, x1=x_max, fillcolor="#FEE2E2", opacity=0.55, line_width=0)
+        fig.add_vrect(x0=tau_red_f3, x1=x_max, fillcolor="#EF4444" if tokens["is_dark"] else "#FEE2E2", opacity=v_op, line_width=0)
 
-    fig.add_vline(x=f1_thr, line_dash="dash", line_color="#475569", line_width=2)
-    fig.add_vline(x=f3_thr, line_dash="solid", line_color="#0F766E", line_width=2.5)
+    fig.add_vline(x=f1_thr, line_dash="dash", line_color=tokens["text_muted"], line_width=2)
+    fig.add_vline(x=f3_thr, line_dash="solid", line_color=tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"], line_width=2.5)
     if tau_red_f3 <= x_max:
-        fig.add_vline(x=tau_red_f3, line_dash="dot", line_color="#DC2626", line_width=1.8)
+        fig.add_vline(x=tau_red_f3, line_dash="dot", line_color="#F87171" if tokens["is_dark"] else "#DC2626", line_width=1.8)
 
-    # Stagger bottom threshold labels so they NEVER overlap at any zoom level
     f3_y = -0.14 if abs(f3_thr - f1_thr) < x_max * 0.25 else 0.06
     fig.add_annotation(
         x=f1_thr,
@@ -439,7 +645,7 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
         showarrow=False,
         xanchor="right" if f1_thr <= f3_thr else "left",
         xshift=-4 if f1_thr <= f3_thr else 4,
-        font=dict(size=12, color="#334155"),
+        font=dict(size=12, color=tokens["text_muted"]),
     )
     fig.add_annotation(
         x=f3_thr,
@@ -448,7 +654,7 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
         showarrow=False,
         xanchor="left",
         xshift=5,
-        font=dict(size=12, color="#0F766E"),
+        font=dict(size=12, color=tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"]),
     )
     if tau_red_f3 <= x_max:
         red_y = -0.14 if abs(tau_red_f3 - f3_thr) < x_max * 0.20 and f3_y > 0 else 0.06
@@ -459,7 +665,7 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
             showarrow=False,
             xanchor="left" if tau_red_f3 < x_max * 0.85 else "right",
             xshift=5 if tau_red_f3 < x_max * 0.85 else -5,
-            font=dict(size=12, color="#B91C1C"),
+            font=dict(size=12, color="#FCA5A5" if tokens["is_dark"] else "#B91C1C"),
         )
 
     fig.add_trace(
@@ -467,7 +673,7 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
             x=[prob],
             y=[0.50],
             mode="markers",
-            marker=dict(size=16, color="#0F172A", line=dict(color="#FFFFFF", width=2.5)),
+            marker=dict(size=16, color=tokens["marker_color"], line=dict(color=tokens["marker_ring"], width=2.5)),
             showlegend=False,
             hovertemplate=f"預估詐騙風險: {prob * 100:.2f}%<extra></extra>",
         )
@@ -480,22 +686,24 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
         arrowhead=2,
         arrowsize=0.9,
         arrowwidth=1.6,
-        arrowcolor="#0F172A",
+        arrowcolor=tokens["marker_color"],
         ax=0,
         ay=-18,
-        bgcolor="#0F172A",
-        bordercolor="#0F172A",
+        bgcolor=tokens["marker_color"],
+        bordercolor=tokens["marker_color"],
         borderpad=4,
-        font=dict(size=12, color="#FFFFFF", family="JetBrains Mono, Noto Sans TC, sans-serif"),
+        font=dict(size=12, color=tokens["marker_ring"], family="JetBrains Mono, Noto Sans TC, sans-serif"),
     )
     fig.update_layout(
-        template="plotly_white",
+        template=tokens["plotly_template"],
+        paper_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_bg"],
         height=215,
         margin=dict(l=16, r=16, t=38, b=28),
-        title=dict(text="這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）", font=dict(size=14, color="#0F172A")),
-        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%", showgrid=True, gridcolor="#E2E8F0"),
+        title=dict(text="這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）", font=dict(size=14, color=tokens["text"])),
+        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%", showgrid=True, gridcolor=tokens["plotly_grid"]),
         yaxis=dict(range=[-0.28, 1.32], visible=False),
-        font=PLOTLY_FONT,
+        font=_plotly_font(tokens),
     )
     st.plotly_chart(fig, width="stretch")
 
@@ -527,7 +735,7 @@ def _format_attr_value(feat: str, val: object) -> str:
     return f"{int(round(num))}"
 
 
-def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_prob: float) -> None:
+def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_prob: float, tokens: dict) -> None:
     st.markdown(f"#### 🔍 為什麼這筆風險是 {fraud_prob * 100:.2f}%？關鍵推力與保護因素拆解")
     st.caption("與一般典型申請人基準相比，各條件讓本筆預估詐騙風險「拉高（紅）」或「降低（綠）」的百分點。")
     attrs = engine.explain_single(query_row, top_n=8)
@@ -557,25 +765,27 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
         )
     )
     max_abs = max(0.5, float(df_attr["delta_pct"].abs().max()) * 1.28)
-    fig.add_vline(x=0.0, line_color="#64748B", line_width=1.5)
+    fig.add_vline(x=0.0, line_color=tokens["text_muted"], line_width=1.5)
     fig.update_layout(
-        template="plotly_white",
+        template=tokens["plotly_template"],
+        paper_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_bg"],
         height=max(240, 34 * len(df_attr) + 75),
         margin=dict(l=20, r=40, t=20, b=30),
         xaxis=dict(
             range=[-max_abs, max_abs],
             title="← 降低風險（保護因素） ｜ 拉高風險（可疑訊號） → （百分點）",
             zeroline=False,
-            gridcolor="#E2E8F0",
+            gridcolor=tokens["plotly_grid"],
         ),
         yaxis=dict(title=""),
-        font=PLOTLY_FONT,
+        font=_plotly_font(tokens),
         showlegend=False,
     )
     st.plotly_chart(fig, width="stretch")
 
 
-def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None) -> None:
+def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     if engine is None:
         render_onboarding_card()
         return
@@ -588,7 +798,6 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
         )
         st.session_state["active_case"] = default_cid
 
-    # Quick-switch scenario buttons
     st.markdown("##### ⚡ 一鍵切換展示劇本")
     b1, b2, b3, b4 = st.columns(4, gap="small")
     quick_scenarios = [
@@ -647,23 +856,24 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
         else:
             st.caption("目前使用訓練集代表中位數作為預設申請人條件。")
 
+    info_title_color = tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"]
     with col_info:
         if selected_meta is not None:
             st.markdown(
                 f"""
                 <div class="info-panel" style="margin-top:0;">
-                    <div style="font-size:0.82rem; color:#0F766E; font-weight:700;">案例情境說明</div>
-                    <div style="font-size:0.9rem; color:#1E293B; margin-top:3px;">{html.escape(str(selected_meta.get('scenario_description', '')))}</div>
+                    <div style="font-size:0.82rem; color:{info_title_color}; font-weight:700;">案例情境說明</div>
+                    <div style="font-size:0.9rem; color:{tokens['text']}; margin-top:3px;">{html.escape(str(selected_meta.get('scenario_description', '')))}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
         else:
             st.markdown(
-                """
+                f"""
                 <div class="info-panel" style="margin-top:0;">
-                    <div style="font-size:0.82rem; color:#0F766E; font-weight:700;">自由模擬模式</div>
-                    <div style="font-size:0.9rem; color:#1E293B; margin-top:3px;">調整下方申請人條件（年齡、收入、居住情況、未填寫欄位等），系統會即時試算風險與三層分流結果。</div>
+                    <div style="font-size:0.82rem; color:{info_title_color}; font-weight:700;">自由模擬模式</div>
+                    <div style="font-size:0.9rem; color:{tokens['text']}; margin-top:3px;">調整下方申請人條件（年齡、收入、居住情況、未填寫欄位等），系統會即時試算風險與三層分流結果。</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -916,7 +1126,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
     st.markdown(
         f"""
         <div class="profile-strip">
-            <span style="font-weight:700; font-size:0.86rem; color:#475569;">📋 申請人摘要：</span>
+            <span style="font-weight:700; font-size:0.86rem; color:{tokens['text_muted']};">📋 申請人摘要：</span>
             <span class="{age_chip_cls}">🎂 {customer_age} 歲（{age_tag}）</span>
             <span class="chip">💰 收入第 {income_level} 級</span>
             <span class="chip">💳 信用分 {credit_risk_score} / 申請額度 {int(proposed_credit_limit)}</span>
@@ -932,10 +1142,10 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
         st.markdown(
             f"""
             <div class="callout-rescue">
-                <div style="font-size:1.05rem; font-weight:700; color:#0F766E;">
+                <div style="font-size:1.05rem; font-weight:700; color:{tokens['rescue_title']};">
                     🛡️ 公平審核平反成功：打詐不誤殺！
                 </div>
-                <div style="font-size:0.93rem; color:#134E4A; margin-top:4px; line-height:1.55;">
+                <div style="font-size:0.93rem; color:{tokens['rescue_text']}; margin-top:4px; line-height:1.55;">
                     此申請人屬於 <b>{age_tag}</b>（系統預估風險 <code class="mono">{res['fraud_prob'] * 100:.2f}%</code>）：
                     在傳統單一審核線 <b>(<code class="mono">{res['f1_threshold'] * 100:.2f}%</code>)</b> 下會被<b>誤判攔截</b>；
                     經本系統公平門檻校正 <b>(<code class="mono">{res['f3_threshold'] * 100:.2f}%</code>)</b> 後改判為 <b>{html.escape(res['f3_triage'])}</b>，成功避免誤擋正常長輩！
@@ -948,10 +1158,10 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
         st.markdown(
             f"""
             <div class="callout-gain">
-                <div style="font-size:1.02rem; font-weight:700; color:#1D4ED8;">
+                <div style="font-size:1.02rem; font-weight:700; color:{tokens['gain_title']};">
                     🎯 分群公平門檻同步補捉潛在風險！
                 </div>
-                <div style="font-size:0.92rem; color:#1E3A8A; margin-top:4px; line-height:1.55;">
+                <div style="font-size:0.92rem; color:{tokens['gain_text']}; margin-top:4px; line-height:1.55;">
                     此申請人屬於 <b>{age_tag}</b>（系統預估風險 <code class="mono">{res['fraud_prob'] * 100:.2f}%</code>）：
                     傳統單一門檻 <b>(<code class="mono">{res['f1_threshold'] * 100:.2f}%</code>)</b> 會漏網放行；依本年齡層校正後（門檻 <code class="mono">{res['f3_threshold'] * 100:.2f}%</code>）改判為 <b>{html.escape(res['f3_triage'])}</b>。
                 </div>
@@ -996,7 +1206,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
                 tone="neutral",
             )
 
-    render_threshold_chart(res, engine)
+    render_threshold_chart(res, engine, tokens)
 
     col_f1, col_f3 = st.columns(2, gap="medium")
     with col_f1:
@@ -1012,7 +1222,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
                 <div class="card-meta">
                     <div><b>審核結論：</b>{f1_status}</div>
                     <div><b>套用門檻：</b>全齡共用 <code class="mono">{res['f1_threshold'] * 100:.2f}%</code></div>
-                    <div style="color:#64748B; font-size:0.84rem; margin-top:6px;">
+                    <div style="color:{tokens['text_muted']}; font-size:0.84rem; margin-top:6px;">
                         缺點：所有年齡共用同一門檻，導致 50 歲以上正常長輩誤擋率高達 10.81%。
                     </div>
                 </div>
@@ -1023,6 +1233,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
     with col_f3:
         f3_status = "🚨 警示攔截／需覆核" if res["f3_flagged"] else "✅ 通過放行"
         f3_pill = _triage_pill_class(res["f3_triage"])
+        f3_adv_color = tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"]
         st.markdown(
             f"""
             <div class="decision-card decision-card-f3">
@@ -1033,7 +1244,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
                 <div class="card-meta">
                     <div><b>審核結論：</b>{f3_status}</div>
                     <div><b>套用門檻：</b>依年齡校正 <code class="mono">{res['f3_threshold'] * 100:.2f}%</code></div>
-                    <div style="color:#0F766E; font-size:0.84rem; margin-top:6px;">
+                    <div style="color:{f3_adv_color}; font-size:0.84rem; margin-top:6px;">
                         優勢：分群校正門檻後，在維持抓詐能力下將高齡誤擋率降至 4.82%，公平指數達 0.9681。
                     </div>
                 </div>
@@ -1043,7 +1254,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
         )
 
     st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
-    render_attribution_chart(engine, query_row, res["fraud_prob"])
+    render_attribution_chart(engine, query_row, res["fraud_prob"], tokens)
 
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
     d1, d2 = st.columns(2, gap="medium")
@@ -1067,7 +1278,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             st.info("本筆申請未觸發常見的高風險詐騙行為組合（可參考上方單筆特徵影響力圖了解分數來源）。")
 
 
-def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None) -> None:
+def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     st.subheader("📂 銀行批次申請案風險分流模擬")
     if engine is None:
         render_onboarding_card()
@@ -1124,7 +1335,6 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
 
-    # F1 vs F3 triage distribution chart
     triage_levels = ["綠燈-自動通過", "黃燈-OTP/KYC覆核", "紅燈-即時攔截"]
     chart_rows = []
     for lvl in triage_levels:
@@ -1138,10 +1348,16 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
         barmode="group",
         text_auto=True,
         title="傳統門檻 (F1) vs. 公平校準 (F3) 批次分流筆數對比",
-        color_discrete_map={"傳統單一門檻 (F1)": "#94A3B8", "本系統公平校準 (F3)": "#0F766E"},
-        template="plotly_white",
+        color_discrete_map={"傳統單一門檻 (F1)": "#94A3B8", "本系統公平校準 (F3)": tokens["primary"]},
+        template=tokens["plotly_template"],
     )
-    fig_b.update_layout(font=PLOTLY_FONT, height=300, margin=dict(l=20, r=20, t=50, b=30))
+    fig_b.update_layout(
+        font=_plotly_font(tokens),
+        paper_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_bg"],
+        height=300,
+        margin=dict(l=20, r=20, t=50, b=30),
+    )
     st.plotly_chart(fig_b, width="stretch")
 
     out_rows = []
@@ -1172,7 +1388,7 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
     )
 
 
-def render_fairness_tab(summary: dict) -> None:
+def render_fairness_tab(summary: dict, tokens: dict) -> None:
     st.subheader("⚖️ 公平性檢測：為什麼不能只「刪除年齡欄位」就以為公平？")
     base_f = summary["stage4_fairness_base"]
     var2_f = summary["stage4_fairness_variant_ii"]
@@ -1225,10 +1441,15 @@ def render_fairness_tab(summary: dict) -> None:
             facet_col="環境",
             title="正常申請人誤擋率 (%) 對比（虛線為銀行目標上限 5%）",
             color_discrete_map={"50 歲以下": "#3B82F6", "50 歲以上": "#EF4444"},
-            template="plotly_white",
+            template=tokens["plotly_template"],
         )
-        fig.add_hline(y=5.0, line_dash="dash", line_color="#0F172A")
-        fig.update_layout(font=PLOTLY_FONT, margin=dict(l=20, r=20, t=55, b=30))
+        fig.add_hline(y=5.0, line_dash="dash", line_color=tokens["text"])
+        fig.update_layout(
+            font=_plotly_font(tokens),
+            paper_bgcolor=tokens["plotly_bg"],
+            plot_bgcolor=tokens["plotly_bg"],
+            margin=dict(l=20, r=20, t=55, b=30),
+        )
         st.plotly_chart(fig, width="stretch")
 
     with c_right:
@@ -1244,9 +1465,14 @@ def render_fairness_tab(summary: dict) -> None:
             labels={"corr_with_age50": "與「50 歲以上」的關聯強度", "feature_zh": "白話特徵名稱"},
             color="corr_with_age50",
             color_continuous_scale="RdBu_r",
-            template="plotly_white",
+            template=tokens["plotly_template"],
         )
-        fig_p.update_layout(font=PLOTLY_FONT, margin=dict(l=20, r=20, t=55, b=30))
+        fig_p.update_layout(
+            font=_plotly_font(tokens),
+            paper_bgcolor=tokens["plotly_bg"],
+            plot_bgcolor=tokens["plotly_bg"],
+            margin=dict(l=20, r=20, t=55, b=30),
+        )
         st.plotly_chart(fig_p, width="stretch")
 
     with st.expander("查看原始高解析度公平性審計圖表 (Plot 09 & Plot 10)"):
@@ -1257,7 +1483,7 @@ def render_fairness_tab(summary: dict) -> None:
             show_figure("10_variant2_stress_test.png", "Plot 10: 極端偏見環境壓力測試")
 
 
-def render_architecture_tab(summary: dict) -> None:
+def render_architecture_tab(summary: dict, tokens: dict) -> None:
     st.subheader("📊 系統運作原理與 200 萬筆實測對照基準")
     sub1, sub2, sub3 = st.tabs(["1. 資料防呆清洗與防洩漏", "2. 五大模型實測與三層分流", "3. 關鍵風險指標與行為規則"])
 
@@ -1301,9 +1527,14 @@ def render_architecture_tab(summary: dict) -> None:
             labels={"recall_at_5fpr": "5% 誤擋率下詐騙攔獲率", "model": "模型", "roc_auc": "ROC-AUC"},
             color="roc_auc",
             color_continuous_scale="Teal",
-            template="plotly_white",
+            template=tokens["plotly_template"],
         )
-        fig_m.update_layout(font=PLOTLY_FONT, margin=dict(l=20, r=20, t=50, b=30))
+        fig_m.update_layout(
+            font=_plotly_font(tokens),
+            paper_bgcolor=tokens["plotly_bg"],
+            plot_bgcolor=tokens["plotly_bg"],
+            margin=dict(l=20, r=20, t=50, b=30),
+        )
         st.plotly_chart(fig_m, width="stretch")
         m_df_disp = m_df.rename(
             columns={
@@ -1432,14 +1663,40 @@ def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.Data
 
 
 def main() -> None:
-    inject_custom_css()
+    if "dark_mode" not in st.session_state:
+        st.session_state["dark_mode"] = False
+
+    top_l, btn_light, btn_dark = st.columns([3.6, 0.85, 0.85], vertical_alignment="center")
+    with top_l:
+        st.caption("🛡️ 國立臺北教育大學 AI 競賽｜AI 程式設計組（200 萬筆實證防詐與公平性系統）")
+    with btn_light:
+        if st.button(
+            "☀️ 淺色模式",
+            type="secondary" if st.session_state["dark_mode"] else "primary",
+            width="stretch",
+            key="theme_btn_light",
+        ):
+            st.session_state["dark_mode"] = False
+            st.rerun()
+    with btn_dark:
+        if st.button(
+            "🌙 深色模式",
+            type="primary" if st.session_state["dark_mode"] else "secondary",
+            width="stretch",
+            key="theme_btn_dark",
+        ):
+            st.session_state["dark_mode"] = True
+            st.rerun()
+
+    tokens = get_theme_tokens(is_dark=bool(st.session_state["dark_mode"]))
+    inject_custom_css(tokens)
 
     st.markdown(
         """
         <div class="hero-banner">
-            <span class="hero-badge">國立臺北教育大學 AI 競賽｜AI 程式設計組參賽系統</span>
-            <h1 class="hero-title">🛡️ 打詐不誤殺：線上開戶風險分流與公平性審計系統</h1>
-            <p class="hero-sub">
+            <span class="hero-badge" style="color:#99F6E4 !important;">國立臺北教育大學 AI 競賽｜AI 程式設計組參賽系統</span>
+            <div class="hero-title" style="color:#FFFFFF !important;">🛡️ 打詐不誤殺：線上開戶風險分流與公平性審計系統</div>
+            <p class="hero-sub" style="color:#CBD5E1 !important;">
                 以 200 萬筆銀行開戶模擬資料實測打造：先自動辨識未填寫欄位並防止資料污染，再結合行為偏離偵測與綠／黃／紅三層風險分流，同時透過依年齡層校正的公平門檻，把 50 歲以上正常長輩的誤擋率由 10.81% 大幅降至 4.82%。
             </p>
         </div>
@@ -1461,13 +1718,13 @@ def main() -> None:
         ]
     )
     with tab1:
-        render_live_demo_tab(engine, cases_df)
+        render_live_demo_tab(engine, cases_df, tokens)
     with tab2:
-        render_batch_tab(engine, cases_df)
+        render_batch_tab(engine, cases_df, tokens)
     with tab3:
-        render_fairness_tab(summary)
+        render_fairness_tab(summary, tokens)
     with tab4:
-        render_architecture_tab(summary)
+        render_architecture_tab(summary, tokens)
     with tab5:
         render_verification_tab(engine, cases_df)
 
