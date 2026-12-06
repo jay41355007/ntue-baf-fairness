@@ -1563,7 +1563,12 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
     render_plotly(fig)
 
 
-def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
+def render_live_demo_tab(
+    engine: BAFInferenceEngine | None,
+    cases_df: pd.DataFrame | None,
+    tokens: dict,
+    summary: dict | None = None,
+) -> None:
     if engine is None:
         render_onboarding_card(tokens)
         return
@@ -1912,7 +1917,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             <span style="font-weight:700; font-size:0.86rem; color:{tokens['text_muted']};">📋 申請人摘要：</span>
             <span class="{age_chip_cls}">🎂 {customer_age} 歲（{age_tag}）</span>
             <span class="chip">💰 收入第 {income_level} 級</span>
-            <span class="chip">💳 信用分 {credit_risk_score} / 申請額度 {int(proposed_credit_limit)}</span>
+            <span class="chip">💳 信用風險分 {credit_risk_score}（越高越險）/ 額度 {int(proposed_credit_limit)}</span>
             <span class="chip">🏠 居住分類 {html.escape(housing_status)}・現居 {int(current_address_months_count)} 個月</span>
             <span class="chip">📧 姓名信箱相符 {nes_pct}%</span>
             <span class="chip">🧹 自動補齊未填欄位：{missing_cnt} 項</span>
@@ -1966,11 +1971,26 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             tone="amber" if res["is_senior"] else "teal",
         )
     with k3:
+        normal_med = float(
+            summary.get("stage1_kmeans", {}).get("test_m7_median_dist_normal", 5.40)
+            if summary
+            else 5.40
+        )
+        km_val = float(res["km_dist_raw"])
+        if km_val >= normal_med * 1.25:
+            km_sub = f"第 {res['km_cluster_id']} 群｜高於常態中位 {normal_med:.2f}"
+            km_tone = "amber"
+        elif km_val <= normal_med * 0.85:
+            km_sub = f"第 {res['km_cluster_id']} 群｜低於常態中位 {normal_med:.2f}"
+            km_tone = "teal"
+        else:
+            km_sub = f"第 {res['km_cluster_id']} 群｜接近常態中位 {normal_med:.2f}"
+            km_tone = "neutral"
         render_kpi_card(
             "行為異常偏離度",
-            f"{res['km_dist_raw']:.2f}",
-            f"正常行為距離・第 {res['km_cluster_id']} 群",
-            tone="neutral",
+            f"{km_val:.2f}",
+            km_sub,
+            tone=km_tone,
         )
     with k4:
         if selected_meta is not None and "true_fraud_bool" in selected_meta:
@@ -2141,6 +2161,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             )
     with d2:
         st.markdown("#### 📜 高風險特徵組合（白箱判定原因）")
+        st.caption("💡 風險倍率 (Lift) 代表「同時具備這組條件時，詐騙發生率是一般平均的幾倍」，倍率越高越危險。")
         if res["triggered_rules"]:
             rule_df = pd.DataFrame(res["triggered_rules"])[["antecedent_str", "lift", "confidence", "support"]]
             rule_df["lift"] = rule_df["lift"].map(lambda v: f"{v:.2f} 倍")
@@ -2164,6 +2185,7 @@ def _reset_batch_sliders(default_old_pct: float) -> None:
 
 def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     st.subheader("📂 銀行批次申請案風險分流模擬")
+    st.caption("💡 三層風險分流邏輯：綠燈免打擾自動秒過、黃燈派發簡訊／身分驗證 (OTP/KYC) 取代直接拒絕、紅燈高風險才即時阻斷。")
     if engine is None:
         render_onboarding_card(tokens)
         return
@@ -2446,6 +2468,39 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
         )
         render_plotly(fig_p)
 
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+    st.markdown("#### ⚖️ 公平性代價透明驗證：放寬高齡門檻（4.20% → 8.61%）會不會放走真詐騙？")
+    tradeoff_rows = []
+    for key, label in [
+        ("F1", "傳統單一門檻 (F1)"),
+        ("F2", "天真去敏基準 (F2)"),
+        ("F3", "分群公平門檻 (F3)"),
+    ]:
+        f_item = base_f[key]
+        g_old = f_item["groups"][">=50歲"]
+        g_yng = f_item["groups"]["<50歲"]
+        tradeoff_rows.append(
+            {
+                "審核策略": label,
+                "整體抓詐率 (Recall)": f"{f_item['overall_recall']:.2%}",
+                "50歲以上誤擋率 (FPR)": f"{g_old['fpr']:.2%}",
+                "50歲以上精確率 (Precision)": f"{g_old['precision']:.2%}",
+                "50歲以下抓詐率 (Recall)": f"{g_yng['recall']:.2%}",
+                "族群公平指數 (PE Ratio)": f"{f_item['predictive_equality_ratio']:.4f}",
+            }
+        )
+    render_glass_table(pd.DataFrame(tradeoff_rows), tokens)
+    render_glass_notice(
+        "💡 結論：沒放水真詐騙，反而攔得更準",
+        (
+            f"相較傳統單一門檻 (F1)，本系統 F3 讓整體抓詐率幾乎持平（<b>{base_f['F1']['overall_recall']:.2%} → {base_f['F3']['overall_recall']:.2%}</b>，僅微幅變動 0.70 個百分點），"
+            f"同時大幅去除高齡誤殺雜訊，使 50 歲以上精確率由 <b>{base_f['F1']['groups']['>=50歲']['precision']:.2%}</b> 躍升至 <b>{base_f['F3']['groups']['>=50歲']['precision']:.2%}</b>，"
+            f"並將高齡正常戶誤擋率砍半（<b>{base_f['F1']['fpr_old']:.2%} → {base_f['F3']['fpr_old']:.2%}</b>）。"
+        ),
+        "success",
+        tokens,
+    )
+
     with st.expander("查看原始高解析度公平性審計圖表 (Plot 09 & Plot 10)"):
         p1, p2 = st.columns(2)
         with p1:
@@ -2703,6 +2758,7 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
         cm_col, cv_col = st.columns(2, gap="medium")
         with cm_col:
             st.markdown('<div class="chart-heading">🧮 HistGBM Month 7 盲測混淆矩陣 (N=96,843)</div>', unsafe_allow_html=True)
+            st.caption("💡 TN=正常放行、FP=誤擋好人、FN=漏網詐騙、TP=成功抓詐；右上角 FP 壓在 4.52% 以內，右下角 TP 攔獲 793 筆真詐騙。")
             hist_rec = next((r for r in summary["stage2_models_m7_test"] if "HistGBM" in r["model"]), summary["stage2_models_m7_test"][0])
             cm = hist_rec["cm"]
             z_vals = [[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]]
@@ -2792,6 +2848,15 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             show_figure("07_ablation_and_confusion_triage.png", "Plot 07: 特徵消融、混淆矩陣與三層分流")
 
     with sub3:
+        render_glass_notice(
+            "💡 白話導讀：這兩張表在看什麼？（單項影響力 vs. 複合詐騙組合）",
+            (
+                "<b>左表（Permutation Importance）</b>：逐一隨機打亂單一欄位的數值，觀察模型整體準確度掉多少——掉得越多代表該欄位對防詐越關鍵。<br>"
+                "<b>右表（Apriori 複合規則）</b>：揪出「單獨看還好、但同時發生就極度可疑」的組合，<b>風險倍率 (Lift)</b> 代表同時符合這組條件時，詐騙機率是一般人的幾倍（最高達 <b>6.14 倍</b>）。"
+            ),
+            "info",
+            tokens,
+        )
         st.markdown('<div class="chart-heading">🔍 全系統 Permutation Importance 關鍵防詐特徵 Top 12</div>', unsafe_allow_html=True)
         imp_raw = pd.DataFrame(summary["stage3_top12_permutation_importance"]).copy()
         imp_raw["feature_zh"] = imp_raw["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
@@ -2834,6 +2899,7 @@ def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.Data
     st.code("python verify_cases.py", language="bash")
 
     st.markdown("#### 2. 上線實測新案件批次驗收（輸入 → 預期 → 實際）")
+    st.caption("💡 欄位讀法：「攔／放」依序代表「傳統單一門檻 (F1) ／ 本系統公平門檻 (F3)」的判定，例如「攔/放」代表傳統會誤殺、本系統成功平反放行。")
     if engine is not None and cases_df is not None and not cases_df.empty:
         preds = engine.predict_batch(cases_df)
         records = []
@@ -2941,7 +3007,7 @@ def main() -> None:
         ]
     )
     with tab1:
-        render_live_demo_tab(engine, cases_df, tokens)
+        render_live_demo_tab(engine, cases_df, tokens, summary)
     with tab2:
         render_batch_tab(engine, cases_df, tokens)
     with tab3:
