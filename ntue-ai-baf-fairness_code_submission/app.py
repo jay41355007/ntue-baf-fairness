@@ -78,118 +78,165 @@ FEATURE_ZH_MAP = {
 }
 
 
+def _short_case_id(case_id: object) -> str:
+    """Shorten long CSV IDs (e.g. CASE_02_FRAUD_RED_ALERT -> CASE_02) for clean display."""
+    s = str(case_id)
+    parts = s.split("_")
+    return "_".join(parts[:2]) if len(parts) >= 2 else s
+
+
 def get_theme_tokens(is_dark: bool) -> dict:
-    """Return cohesive Light (default) or Dark FinTech theme palette."""
+    """Return Apple iOS Frosted Glass (Glassmorphism) palette for Light or Dark mode."""
     if is_dark:
         return {
             "is_dark": True,
-            "app_bg": "#0B1120",
-            "surface": "#1E293B",
-            "surface_alt": "#0F172A",
-            "border": "#334155",
-            "input_border": "#475569",
-            "text": "#F1F5F9",
-            "text_muted": "#94A3B8",
-            "primary": "#0D9488",
-            "primary_hover": "#14B8A6",
+            "app_bg": (
+                "radial-gradient(at 12% 10%, rgba(10, 132, 255, 0.24) 0px, transparent 48%), "
+                "radial-gradient(at 88% 12%, rgba(94, 92, 230, 0.22) 0px, transparent 46%), "
+                "radial-gradient(at 52% 88%, rgba(48, 209, 88, 0.14) 0px, transparent 52%), "
+                "linear-gradient(180deg, #090D16 0%, #0D1321 100%)"
+            ),
+            "app_bg_solid": "#090D16",
+            "hero_bg": "linear-gradient(135deg, rgba(28, 36, 54, 0.72) 0%, rgba(19, 30, 52, 0.66) 100%)",
+            "hero_border": "rgba(255, 255, 255, 0.14)",
+            "hero_title": "#F5F5F7",
+            "hero_sub": "#A1A1AA",
+            "hero_badge_bg": "rgba(10, 132, 255, 0.22)",
+            "hero_badge_text": "#70B5FF",
+            "hero_badge_border": "rgba(10, 132, 255, 0.42)",
+            "glass_bg": "rgba(28, 36, 54, 0.64)",
+            "glass_solid": "rgba(28, 36, 54, 0.94)",
+            "glass_track": "rgba(255, 255, 255, 0.06)",
+            "glass_border": "rgba(255, 255, 255, 0.12)",
+            "input_border": "rgba(255, 255, 255, 0.18)",
+            "surface_alt": "rgba(255, 255, 255, 0.07)",
+            "text": "#F5F5F7",
+            "text_muted": "#A1A1AA",
+            "primary": "#0A84FF",
+            "primary_hover": "#409CFF",
             "primary_text": "#FFFFFF",
-            "primary_soft": "#134E4A",
-            "primary_soft_text": "#99F6E4",
-            "code_bg": "#0F172A",
-            "code_text": "#5EEAD4",
-            "tab_active_bg": "#1E293B",
-            "tab_active_text": "#5EEAD4",
-            "rescue_bg": "linear-gradient(90deg, #064E3B 0%, #0F2F2C 100%)",
-            "rescue_border": "#14B8A6",
-            "rescue_title": "#5EEAD4",
-            "rescue_text": "#D1FAE5",
-            "gain_bg": "#172554",
-            "gain_border": "#3B82F6",
-            "gain_title": "#93C5FD",
-            "gain_text": "#DBEAFE",
-            "chip_teal_bg": "#134E4A",
-            "chip_teal_text": "#99F6E4",
-            "chip_teal_border": "#0F766E",
-            "chip_amber_bg": "#78350F",
+            "primary_soft": "rgba(10, 132, 255, 0.20)",
+            "primary_soft_text": "#70B5FF",
+            "indigo": "#5E5CE6",
+            "green": "#30D158",
+            "amber": "#FF9F0A",
+            "red": "#FF453A",
+            "code_bg": "rgba(10, 132, 255, 0.18)",
+            "code_text": "#93C5FD",
+            "tab_active_bg": "rgba(255, 255, 255, 0.14)",
+            "tab_active_text": "#FFFFFF",
+            "rescue_bg": "linear-gradient(135deg, rgba(48, 209, 88, 0.16) 0%, rgba(10, 132, 255, 0.12) 100%)",
+            "rescue_border": "rgba(48, 209, 88, 0.45)",
+            "rescue_title": "#4ADE80",
+            "rescue_text": "#E2E8F0",
+            "gain_bg": "linear-gradient(135deg, rgba(10, 132, 255, 0.18) 0%, rgba(94, 92, 230, 0.16) 100%)",
+            "gain_border": "rgba(10, 132, 255, 0.45)",
+            "gain_title": "#70B5FF",
+            "gain_text": "#E2E8F0",
+            "chip_teal_bg": "rgba(48, 209, 88, 0.18)",
+            "chip_teal_text": "#6EE7B7",
+            "chip_teal_border": "rgba(48, 209, 88, 0.36)",
+            "chip_amber_bg": "rgba(255, 159, 10, 0.20)",
             "chip_amber_text": "#FDE68A",
-            "chip_amber_border": "#B45309",
-            "chip_red_bg": "#7F1D1D",
-            "chip_red_text": "#FECACA",
-            "chip_red_border": "#B91C1C",
-            "pill_green_bg": "#14532D",
-            "pill_green_text": "#BBF7D0",
-            "pill_green_border": "#22C55E",
-            "pill_yellow_bg": "#78350F",
+            "chip_amber_border": "rgba(255, 159, 10, 0.40)",
+            "chip_red_bg": "rgba(255, 69, 58, 0.20)",
+            "chip_red_text": "#FCA5A5",
+            "chip_red_border": "rgba(255, 69, 58, 0.40)",
+            "pill_green_bg": "rgba(48, 209, 88, 0.20)",
+            "pill_green_text": "#86EFAC",
+            "pill_green_border": "rgba(48, 209, 88, 0.45)",
+            "pill_yellow_bg": "rgba(255, 159, 10, 0.22)",
             "pill_yellow_text": "#FDE68A",
-            "pill_yellow_border": "#F59E0B",
-            "pill_red_bg": "#7F1D1D",
+            "pill_yellow_border": "rgba(255, 159, 10, 0.48)",
+            "pill_red_bg": "rgba(255, 69, 58, 0.22)",
             "pill_red_text": "#FECACA",
-            "pill_red_border": "#EF4444",
+            "pill_red_border": "rgba(255, 69, 58, 0.48)",
             "plotly_template": "plotly_dark",
-            "plotly_grid": "#334155",
-            "plotly_bg": "#0F172A",
-            "marker_color": "#F8FAFC",
-            "marker_ring": "#0F172A",
-            "vrect_opacity": 0.22,
-            "card_shadow": "0 4px 12px rgba(0, 0, 0, 0.28)",
+            "plotly_grid": "rgba(255, 255, 255, 0.10)",
+            "plotly_bg": "rgba(28, 36, 54, 0.66)",
+            "plotly_plot": "rgba(15, 23, 42, 0.45)",
+            "marker_color": "#F5F5F7",
+            "marker_ring": "#090D16",
+            "vrect_opacity": 0.20,
+            "card_shadow": "0 8px 32px rgba(0, 0, 0, 0.34)",
         }
     return {
         "is_dark": False,
-        "app_bg": "#F8FAFC",
-        "surface": "#FFFFFF",
-        "surface_alt": "#F1F5F9",
-        "border": "#E2E8F0",
-        "input_border": "#CBD5E1",
-        "text": "#0F172A",
-        "text_muted": "#475569",
-        "primary": "#0F766E",
-        "primary_hover": "#115E59",
+        "app_bg": (
+            "radial-gradient(at 10% 8%, rgba(191, 219, 254, 0.72) 0px, transparent 48%), "
+            "radial-gradient(at 88% 12%, rgba(221, 214, 254, 0.65) 0px, transparent 46%), "
+            "radial-gradient(at 52% 92%, rgba(186, 230, 253, 0.62) 0px, transparent 52%), "
+            "linear-gradient(180deg, #F2F5FA 0%, #EBF0F7 100%)"
+        ),
+        "app_bg_solid": "#F2F5FA",
+        "hero_bg": "linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(238, 244, 255, 0.74) 100%)",
+        "hero_border": "rgba(255, 255, 255, 0.94)",
+        "hero_title": "#1D1D1F",
+        "hero_sub": "#475569",
+        "hero_badge_bg": "rgba(0, 122, 255, 0.12)",
+        "hero_badge_text": "#0062CC",
+        "hero_badge_border": "rgba(0, 122, 255, 0.28)",
+        "glass_bg": "rgba(255, 255, 255, 0.70)",
+        "glass_solid": "rgba(255, 255, 255, 0.94)",
+        "glass_track": "rgba(255, 255, 255, 0.52)",
+        "glass_border": "rgba(255, 255, 255, 0.88)",
+        "input_border": "rgba(148, 163, 184, 0.40)",
+        "surface_alt": "rgba(241, 245, 249, 0.85)",
+        "text": "#1D1D1F",
+        "text_muted": "#526071",
+        "primary": "#007AFF",
+        "primary_hover": "#0062CC",
         "primary_text": "#FFFFFF",
-        "primary_soft": "#CCFBF1",
-        "primary_soft_text": "#115E59",
-        "code_bg": "#E2E8F0",
-        "code_text": "#0F172A",
-        "tab_active_bg": "#FFFFFF",
-        "tab_active_text": "#0F766E",
-        "rescue_bg": "linear-gradient(90deg, #ECFDF5 0%, #F0FDFA 100%)",
-        "rescue_border": "#5EEAD4",
-        "rescue_title": "#0F766E",
-        "rescue_text": "#134E4A",
-        "gain_bg": "#EFF6FF",
-        "gain_border": "#93C5FD",
-        "gain_title": "#1D4ED8",
+        "primary_soft": "rgba(0, 122, 255, 0.12)",
+        "primary_soft_text": "#0062CC",
+        "indigo": "#5856D6",
+        "green": "#16A34A",
+        "amber": "#D97706",
+        "red": "#DC2626",
+        "code_bg": "rgba(0, 122, 255, 0.10)",
+        "code_text": "#0051A8",
+        "tab_active_bg": "rgba(255, 255, 255, 0.96)",
+        "tab_active_text": "#007AFF",
+        "rescue_bg": "linear-gradient(135deg, rgba(220, 252, 231, 0.78) 0%, rgba(239, 246, 255, 0.72) 100%)",
+        "rescue_border": "rgba(52, 199, 89, 0.45)",
+        "rescue_title": "#15803D",
+        "rescue_text": "#14532D",
+        "gain_bg": "linear-gradient(135deg, rgba(219, 234, 254, 0.78) 0%, rgba(237, 233, 254, 0.72) 100%)",
+        "gain_border": "rgba(0, 122, 255, 0.35)",
+        "gain_title": "#0062CC",
         "gain_text": "#1E3A8A",
-        "chip_teal_bg": "#CCFBF1",
-        "chip_teal_text": "#115E59",
-        "chip_teal_border": "#99F6E4",
-        "chip_amber_bg": "#FEF3C7",
-        "chip_amber_text": "#92400E",
-        "chip_amber_border": "#FDE68A",
-        "chip_red_bg": "#FEE2E2",
-        "chip_red_text": "#991B1B",
-        "chip_red_border": "#FCA5A5",
-        "pill_green_bg": "#DCFCE7",
-        "pill_green_text": "#166534",
-        "pill_green_border": "#86EFAC",
-        "pill_yellow_bg": "#FEF3C7",
-        "pill_yellow_text": "#92400E",
-        "pill_yellow_border": "#FCD34D",
-        "pill_red_bg": "#FEE2E2",
-        "pill_red_text": "#991B1B",
-        "pill_red_border": "#FCA5A5",
+        "chip_teal_bg": "rgba(52, 199, 89, 0.15)",
+        "chip_teal_text": "#15803D",
+        "chip_teal_border": "rgba(52, 199, 89, 0.35)",
+        "chip_amber_bg": "rgba(255, 149, 0, 0.16)",
+        "chip_amber_text": "#B45309",
+        "chip_amber_border": "rgba(255, 149, 0, 0.36)",
+        "chip_red_bg": "rgba(255, 59, 48, 0.14)",
+        "chip_red_text": "#B91C1C",
+        "chip_red_border": "rgba(255, 59, 48, 0.34)",
+        "pill_green_bg": "rgba(52, 199, 89, 0.16)",
+        "pill_green_text": "#15803D",
+        "pill_green_border": "rgba(52, 199, 89, 0.40)",
+        "pill_yellow_bg": "rgba(255, 149, 0, 0.18)",
+        "pill_yellow_text": "#B45309",
+        "pill_yellow_border": "rgba(255, 149, 0, 0.42)",
+        "pill_red_bg": "rgba(255, 59, 48, 0.16)",
+        "pill_red_text": "#B91C1C",
+        "pill_red_border": "rgba(255, 59, 48, 0.40)",
         "plotly_template": "plotly_white",
-        "plotly_grid": "#E2E8F0",
-        "plotly_bg": "#FFFFFF",
-        "marker_color": "#0F172A",
+        "plotly_grid": "rgba(148, 163, 184, 0.25)",
+        "plotly_bg": "rgba(255, 255, 255, 0.72)",
+        "plotly_plot": "rgba(255, 255, 255, 0.45)",
+        "marker_color": "#1D1D1F",
         "marker_ring": "#FFFFFF",
-        "vrect_opacity": 0.48,
-        "card_shadow": "0 2px 6px rgba(15, 23, 42, 0.05)",
+        "vrect_opacity": 0.42,
+        "card_shadow": "0 8px 28px rgba(15, 23, 42, 0.06)",
     }
 
 
 def _plotly_font(tokens: dict) -> dict:
     return dict(
-        family="Noto Sans TC, Microsoft JhengHei, Inter, sans-serif",
+        family="-apple-system, BlinkMacSystemFont, Noto Sans TC, Microsoft JhengHei, Inter, sans-serif",
         size=13,
         color=tokens["text"],
     )
@@ -201,13 +248,19 @@ def inject_custom_css(t: dict) -> None:
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;700&display=swap');
 
-        /* Force explicit canvas & text colors regardless of host browser / Streamlit Cloud theme */
-        .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], section.main {{
-            background-color: {t['app_bg']} !important;
+        /* Ambient iOS Mesh Background */
+        .stApp, [data-testid="stAppViewContainer"] {{
+            background-color: {t['app_bg_solid']} !important;
+            background-image: {t['app_bg']} !important;
+            background-attachment: fixed !important;
+            color: {t['text']} !important;
+        }}
+        section.main {{
+            background: transparent !important;
             color: {t['text']} !important;
         }}
         html, body, [class*="css"] {{
-            font-family: "Noto Sans TC", "Microsoft JhengHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans TC", "Microsoft JhengHei", "Inter", sans-serif;
             color: {t['text']};
         }}
         h1, h2, h3, h4, h5, h6, p, label, span, [data-testid="stMarkdownContainer"] {{
@@ -220,26 +273,28 @@ def inject_custom_css(t: dict) -> None:
             font-family: "JetBrains Mono", Consolas, monospace;
             background-color: {t['code_bg']} !important;
             color: {t['code_text']} !important;
-            padding: 1px 6px;
-            border-radius: 5px;
+            padding: 2px 7px;
+            border-radius: 6px;
         }}
-        /* Hide default Streamlit header bar & dev chrome so top switcher is never clipped */
+
+        /* Hide default Streamlit header bar & dev chrome */
         header[data-testid="stHeader"], [data-testid="stAppDeployButton"], #MainMenu, footer {{
             display: none !important;
         }}
         .block-container {{
             max-width: 1280px;
-            padding-top: 1.4rem !important;
+            padding-top: 1.35rem !important;
             padding-bottom: 2.5rem;
         }}
 
-        /* Force Primary & Secondary Buttons to match FinTech Teal (never Streamlit red) */
+        /* iOS Pill Buttons (Primary = Apple System Blue) */
         button[kind="primary"], [data-testid="stBaseButton-primary"] {{
             background-color: {t['primary']} !important;
-            border-color: {t['primary']} !important;
+            border: 1px solid {t['primary']} !important;
             color: {t['primary_text']} !important;
             font-weight: 600 !important;
-            border-radius: 10px !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.25) !important;
         }}
         button[kind="primary"] *, [data-testid="stBaseButton-primary"] * {{
             color: {t['primary_text']} !important;
@@ -249,11 +304,14 @@ def inject_custom_css(t: dict) -> None:
             border-color: {t['primary_hover']} !important;
         }}
         button[kind="secondary"], [data-testid="stBaseButton-secondary"], [data-testid="stDownloadButton"] button {{
-            background-color: {t['surface']} !important;
-            border: 1px solid {t['input_border']} !important;
+            background-color: {t['glass_bg']} !important;
+            backdrop-filter: blur(16px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+            border: 1px solid {t['glass_border']} !important;
             color: {t['text']} !important;
             font-weight: 600 !important;
-            border-radius: 10px !important;
+            border-radius: 12px !important;
+            box-shadow: {t['card_shadow']} !important;
         }}
         button[kind="secondary"] *, [data-testid="stBaseButton-secondary"] *, [data-testid="stDownloadButton"] button * {{
             color: {t['text']} !important;
@@ -263,86 +321,133 @@ def inject_custom_css(t: dict) -> None:
             color: {t['primary']} !important;
         }}
 
-        /* Widgets: Selectbox, Number Input, Expander, Radio, File Uploader */
-        [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="base-input"] {{
-            background-color: {t['surface']} !important;
+        /* Force Selectbox, Popover, Input, Expander across BOTH BaseWeb and React Aria */
+        [data-baseweb="select"],
+        [data-baseweb="select"] > div,
+        [data-baseweb="select"] > div > div,
+        [data-baseweb="input"],
+        [data-baseweb="input"] > div,
+        [data-baseweb="base-input"],
+        [data-testid="stSelectbox"] .react-aria-ComboBox > div,
+        [data-testid="stSelectbox"] div[role="group"],
+        .react-aria-ComboBox div[role="group"] {{
+            background-color: {t['glass_solid']} !important;
             border-color: {t['input_border']} !important;
             color: {t['text']} !important;
+            border-radius: 12px !important;
         }}
-        [data-baseweb="select"] span, [data-baseweb="select"] input, [data-baseweb="input"] input {{
+        [data-baseweb="select"] span,
+        [data-baseweb="select"] div,
+        [data-baseweb="select"] input,
+        [data-baseweb="input"] input,
+        [data-baseweb="select"] svg,
+        [data-testid="stSelectbox"] input[role="combobox"],
+        .react-aria-ComboBox input[role="combobox"],
+        [data-testid="stSelectbox"] button,
+        [data-testid="stSelectbox"] svg {{
+            background-color: transparent !important;
+            color: {t['text']} !important;
+            fill: {t['text']} !important;
+            -webkit-text-fill-color: {t['text']} !important;
+        }}
+        div[data-baseweb="popover"],
+        div[data-baseweb="popover"] > div,
+        div[data-baseweb="popover"] ul,
+        .react-aria-Popover,
+        .react-aria-Popover > div,
+        [data-rac][role="listbox"],
+        ul[role="listbox"],
+        div[role="listbox"] {{
+            background-color: {t['glass_solid']} !important;
+            backdrop-filter: blur(20px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+            color: {t['text']} !important;
+            border: 1px solid {t['glass_border']} !important;
+            border-radius: 14px !important;
+        }}
+        li[role="option"], li[role="option"] *,
+        div[role="option"], div[role="option"] *,
+        [data-rac][role="option"], [data-rac][role="option"] * {{
+            background-color: transparent !important;
             color: {t['text']} !important;
         }}
-        div[data-baseweb="popover"], div[data-baseweb="popover"] ul, ul[role="listbox"] {{
-            background-color: {t['surface']} !important;
-            color: {t['text']} !important;
-            border: 1px solid {t['border']} !important;
-        }}
-        li[role="option"] {{
-            background-color: {t['surface']} !important;
-            color: {t['text']} !important;
-        }}
-        li[role="option"]:hover, li[aria-selected="true"] {{
+        li[role="option"]:hover, li[aria-selected="true"],
+        div[role="option"]:hover, div[aria-selected="true"],
+        [data-rac][role="option"]:hover, [data-rac][role="option"][data-focused="true"],
+        [data-rac][role="option"][aria-selected="true"] {{
             background-color: {t['primary_soft']} !important;
             color: {t['primary_soft_text']} !important;
         }}
         [data-testid="stExpander"] {{
-            background-color: {t['surface']} !important;
-            border: 1px solid {t['border']} !important;
-            border-radius: 12px !important;
+            background-color: {t['glass_bg']} !important;
+            backdrop-filter: blur(18px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+            border: 1px solid {t['glass_border']} !important;
+            border-radius: 16px !important;
+            box-shadow: {t['card_shadow']} !important;
         }}
         [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {{
             color: {t['text']} !important;
         }}
         [data-testid="stFileUploaderDropzone"] {{
-            background-color: {t['surface']} !important;
-            border: 1px dashed {t['input_border']} !important;
+            background-color: {t['glass_bg']} !important;
+            border: 1.5px dashed {t['input_border']} !important;
             color: {t['text']} !important;
+            border-radius: 16px !important;
         }}
 
-        /* Hero Header - locked bright contrast in both Light and Dark modes */
+        /* iOS Frosted Glass Hero Header */
         .hero-banner, [data-testid="stMarkdownContainer"] .hero-banner {{
-            background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
-            color: #F8FAFC !important;
-            padding: 20px 26px;
-            border-radius: 14px;
+            background: {t['hero_bg']};
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            color: {t['hero_title']} !important;
+            padding: 22px 28px;
+            border-radius: 22px;
             margin-bottom: 14px;
-            border: 1px solid {t['border']};
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+            border: 1px solid {t['hero_border']};
+            box-shadow: {t['card_shadow']};
         }}
         .hero-banner .hero-badge, [data-testid="stMarkdownContainer"] .hero-banner .hero-badge {{
             display: inline-block;
-            background: rgba(20, 184, 166, 0.22);
-            color: #99F6E4 !important;
-            border: 1px solid rgba(153, 246, 228, 0.35);
-            padding: 3px 10px;
+            background: {t['hero_badge_bg']};
+            color: {t['hero_badge_text']} !important;
+            border: 1px solid {t['hero_badge_border']};
+            padding: 4px 12px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.79rem;
             font-weight: 600;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }}
         .hero-banner .hero-title, [data-testid="stMarkdownContainer"] .hero-banner .hero-title {{
-            font-size: 1.65rem;
+            font-size: 1.72rem;
             font-weight: 700;
-            line-height: 1.3;
-            margin: 0 0 6px 0;
-            color: #FFFFFF !important;
+            letter-spacing: -0.015em;
+            line-height: 1.28;
+            margin: 0 0 8px 0;
+            color: {t['hero_title']} !important;
         }}
         .hero-banner .hero-sub, [data-testid="stMarkdownContainer"] .hero-banner .hero-sub {{
-            font-size: 0.93rem;
-            color: #CBD5E1 !important;
+            font-size: 0.94rem;
+            color: {t['hero_sub']} !important;
             margin: 0;
-            line-height: 1.55;
+            line-height: 1.58;
         }}
 
-        /* Tabs evenly spread across full width */
+        /* iOS Segmented Glass Tab Bar */
         div[data-testid="stTabs"] [role="tablist"],
         .stTabs [data-baseweb="tab-list"] {{
             display: flex !important;
             width: 100% !important;
             justify-content: space-between !important;
-            gap: 8px !important;
-            border-bottom: 2px solid {t['border']} !important;
-            padding-bottom: 0 !important;
+            gap: 6px !important;
+            background: {t['glass_track']} !important;
+            backdrop-filter: blur(18px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+            border: 1px solid {t['glass_border']} !important;
+            border-radius: 14px !important;
+            padding: 5px !important;
+            margin-bottom: 10px !important;
         }}
         div[data-testid="stTabs"] [role="tab"],
         .stTabs button[data-baseweb="tab"],
@@ -351,13 +456,14 @@ def inject_custom_css(t: dict) -> None:
             max-width: none !important;
             justify-content: center !important;
             text-align: center !important;
-            height: 46px !important;
+            height: 40px !important;
             padding: 0 12px !important;
-            border-radius: 10px 10px 0 0 !important;
-            font-size: 0.96rem !important;
+            border-radius: 10px !important;
+            font-size: 0.94rem !important;
             font-weight: 600 !important;
             color: {t['text_muted']} !important;
             background-color: transparent !important;
+            border: 1px solid transparent !important;
             white-space: nowrap !important;
         }}
         div[data-testid="stTabs"] [role="tab"] p {{
@@ -370,17 +476,19 @@ def inject_custom_css(t: dict) -> None:
         .stTabs [aria-selected="true"] {{
             background-color: {t['tab_active_bg']} !important;
             color: {t['tab_active_text']} !important;
-            border: 1px solid {t['border']} !important;
-            border-bottom: 3px solid {t['tab_active_text']} !important;
+            border: 1px solid {t['glass_border']} !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
         }}
 
-        /* Equal-height KPI cards */
+        /* Equal-height Frosted Glass KPI cards */
         .kpi-card {{
-            background: {t['surface']};
-            border: 1px solid {t['border']};
-            border-radius: 12px;
-            padding: 15px 18px;
-            min-height: 124px;
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-radius: 18px;
+            padding: 16px 18px;
+            min-height: 126px;
             height: 100%;
             display: flex;
             flex-direction: column;
@@ -395,7 +503,7 @@ def inject_custom_css(t: dict) -> None:
             white-space: nowrap;
         }}
         .kpi-value {{
-            font-size: 1.5rem;
+            font-size: 1.52rem;
             font-weight: 700;
             color: {t['text']};
             line-height: 1.25;
@@ -405,7 +513,7 @@ def inject_custom_css(t: dict) -> None:
             display: inline-block;
             font-size: 0.79rem;
             font-weight: 600;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
             width: fit-content;
             margin-top: 4px;
@@ -421,10 +529,12 @@ def inject_custom_css(t: dict) -> None:
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            background: {t['surface']};
-            border: 1px solid {t['border']};
-            border-radius: 12px;
-            padding: 11px 16px;
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-radius: 16px;
+            padding: 12px 16px;
             margin: 10px 0 12px 0;
             align-items: center;
             box-shadow: {t['card_shadow']};
@@ -435,9 +545,9 @@ def inject_custom_css(t: dict) -> None:
             gap: 5px;
             background: {t['surface_alt']};
             color: {t['text']};
-            border: 1px solid {t['border']};
-            border-radius: 8px;
-            padding: 4px 10px;
+            border: 1px solid {t['glass_border']};
+            border-radius: 999px;
+            padding: 4px 11px;
             font-size: 0.83rem;
             font-weight: 500;
         }}
@@ -453,24 +563,32 @@ def inject_custom_css(t: dict) -> None:
         }}
         .callout-rescue {{
             background: {t['rescue_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
             border: 1px solid {t['rescue_border']};
-            border-left: 6px solid {t['primary']};
-            border-radius: 12px;
+            border-left: 5px solid {t['green']};
+            border-radius: 18px;
             padding: 15px 18px;
             margin: 10px 0 14px 0;
+            box-shadow: {t['card_shadow']};
         }}
         .callout-gain {{
             background: {t['gain_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
             border: 1px solid {t['gain_border']};
-            border-left: 6px solid {t['gain_title']};
-            border-radius: 12px;
+            border-left: 5px solid {t['primary']};
+            border-radius: 18px;
             padding: 15px 18px;
             margin: 10px 0 14px 0;
+            box-shadow: {t['card_shadow']};
         }}
         .decision-card {{
-            background: {t['surface']};
-            border: 1px solid {t['border']};
-            border-radius: 14px;
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-radius: 18px;
             padding: 18px 20px;
             box-shadow: {t['card_shadow']};
             height: 100%;
@@ -511,9 +629,11 @@ def inject_custom_css(t: dict) -> None:
             line-height: 1.65;
         }}
         .info-panel {{
-            background: {t['surface']};
-            border: 1px solid {t['border']};
-            border-radius: 12px;
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-radius: 16px;
             padding: 12px 16px;
             margin-top: 4px;
             box-shadow: {t['card_shadow']};
@@ -522,7 +642,7 @@ def inject_custom_css(t: dict) -> None:
             font-size: 0.96rem;
             font-weight: 700;
             color: {t['primary_soft_text'] if t['is_dark'] else t['primary']};
-            border-bottom: 1px solid {t['border']};
+            border-bottom: 1px solid {t['glass_border']};
             padding-bottom: 6px;
             margin-bottom: 10px;
         }}
@@ -626,16 +746,16 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
     v_op = float(tokens["vrect_opacity"])
 
     fig = go.Figure()
-    fig.add_vrect(x0=0.0, x1=min(tau_yel_f3, x_max), fillcolor="#22C55E" if tokens["is_dark"] else "#DCFCE7", opacity=v_op, line_width=0)
+    fig.add_vrect(x0=0.0, x1=min(tau_yel_f3, x_max), fillcolor="#30D158" if tokens["is_dark"] else "#BBF7D0", opacity=v_op, line_width=0)
     if tau_red_f3 > tau_yel_f3:
-        fig.add_vrect(x0=tau_yel_f3, x1=min(tau_red_f3, x_max), fillcolor="#F59E0B" if tokens["is_dark"] else "#FEF3C7", opacity=v_op, line_width=0)
+        fig.add_vrect(x0=tau_yel_f3, x1=min(tau_red_f3, x_max), fillcolor="#FF9F0A" if tokens["is_dark"] else "#FDE68A", opacity=v_op, line_width=0)
     if x_max > tau_red_f3:
-        fig.add_vrect(x0=tau_red_f3, x1=x_max, fillcolor="#EF4444" if tokens["is_dark"] else "#FEE2E2", opacity=v_op, line_width=0)
+        fig.add_vrect(x0=tau_red_f3, x1=x_max, fillcolor="#FF453A" if tokens["is_dark"] else "#FECACA", opacity=v_op, line_width=0)
 
     fig.add_vline(x=f1_thr, line_dash="dash", line_color=tokens["text_muted"], line_width=2)
-    fig.add_vline(x=f3_thr, line_dash="solid", line_color=tokens["primary_soft_text"] if tokens["is_dark"] else tokens["primary"], line_width=2.5)
+    fig.add_vline(x=f3_thr, line_dash="solid", line_color=tokens["primary"], line_width=2.5)
     if tau_red_f3 <= x_max:
-        fig.add_vline(x=tau_red_f3, line_dash="dot", line_color="#F87171" if tokens["is_dark"] else "#DC2626", line_width=1.8)
+        fig.add_vline(x=tau_red_f3, line_dash="dot", line_color=tokens["red"], line_width=1.8)
 
     f3_y = -0.14 if abs(f3_thr - f1_thr) < x_max * 0.25 else 0.06
     fig.add_annotation(
@@ -665,7 +785,7 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
             showarrow=False,
             xanchor="left" if tau_red_f3 < x_max * 0.85 else "right",
             xshift=5 if tau_red_f3 < x_max * 0.85 else -5,
-            font=dict(size=12, color="#FCA5A5" if tokens["is_dark"] else "#B91C1C"),
+            font=dict(size=12, color=tokens["red"]),
         )
 
     fig.add_trace(
@@ -686,18 +806,18 @@ def render_threshold_chart(res: dict, engine: BAFInferenceEngine, tokens: dict) 
         arrowhead=2,
         arrowsize=0.9,
         arrowwidth=1.6,
-        arrowcolor=tokens["marker_color"],
+        arrowcolor=tokens["primary"],
         ax=0,
         ay=-18,
-        bgcolor=tokens["marker_color"],
-        bordercolor=tokens["marker_color"],
-        borderpad=4,
-        font=dict(size=12, color=tokens["marker_ring"], family="JetBrains Mono, Noto Sans TC, sans-serif"),
+        bgcolor=tokens["primary"],
+        bordercolor=tokens["primary"],
+        borderpad=5,
+        font=dict(size=12, color="#FFFFFF", family="JetBrains Mono, Noto Sans TC, sans-serif"),
     )
     fig.update_layout(
         template=tokens["plotly_template"],
         paper_bgcolor=tokens["plotly_bg"],
-        plot_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_plot"],
         height=215,
         margin=dict(l=16, r=16, t=38, b=28),
         title=dict(text="這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）", font=dict(size=14, color=tokens["text"])),
@@ -749,7 +869,9 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
         axis=1,
     )
     df_attr["delta_pct"] = df_attr["delta_prob"] * 100.0
-    df_attr["color"] = df_attr["delta_prob"].map(lambda v: "#EF4444" if v > 0 else "#10B981")
+    red_c = tokens["red"]
+    green_c = "#30D158" if tokens["is_dark"] else "#34C759"
+    df_attr["color"] = df_attr["delta_prob"].map(lambda v: red_c if v > 0 else green_c)
     df_attr["text_lbl"] = df_attr["delta_pct"].map(lambda v: f"{v:+.2f}%")
 
     fig = go.Figure(
@@ -769,7 +891,7 @@ def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_
     fig.update_layout(
         template=tokens["plotly_template"],
         paper_bgcolor=tokens["plotly_bg"],
-        plot_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_plot"],
         height=max(240, 34 * len(df_attr) + 75),
         margin=dict(l=20, r=40, t=20, b=30),
         xaxis=dict(
@@ -826,7 +948,7 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
     with col_sel:
         if cases_df is not None and not cases_df.empty:
             options: list[tuple[str, str]] = [
-                (f"📌 {row['case_id']}｜{row['case_title']}", str(row["case_id"]))
+                (f"📌 {_short_case_id(row['case_id'])}｜{row['case_title']}", str(row["case_id"]))
                 for _, row in cases_df.iterrows()
             ]
             options.append(("🎛️ 自由模擬（手動輸入申請人條件）", "__CUSTOM__"))
@@ -1354,7 +1476,7 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
     fig_b.update_layout(
         font=_plotly_font(tokens),
         paper_bgcolor=tokens["plotly_bg"],
-        plot_bgcolor=tokens["plotly_bg"],
+        plot_bgcolor=tokens["plotly_plot"],
         height=300,
         margin=dict(l=20, r=20, t=50, b=30),
     )
@@ -1365,7 +1487,7 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
         raw = batch_df.iloc[i]
         out_rows.append(
             {
-                "編號": raw.get("case_id", f"ROW_{i+1:03d}"),
+                "編號": _short_case_id(raw.get("case_id", f"ROW_{i+1:03d}")),
                 "年齡": int(float(raw.get("customer_age", 0))),
                 "居住分類": str(raw.get("housing_status", "")),
                 "風險機率": round(pred["fraud_prob"], 4),
@@ -1440,14 +1562,14 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             barmode="group",
             facet_col="環境",
             title="正常申請人誤擋率 (%) 對比（虛線為銀行目標上限 5%）",
-            color_discrete_map={"50 歲以下": "#3B82F6", "50 歲以上": "#EF4444"},
+            color_discrete_map={"50 歲以下": tokens["primary"], "50 歲以上": tokens["red"]},
             template=tokens["plotly_template"],
         )
         fig.add_hline(y=5.0, line_dash="dash", line_color=tokens["text"])
         fig.update_layout(
             font=_plotly_font(tokens),
             paper_bgcolor=tokens["plotly_bg"],
-            plot_bgcolor=tokens["plotly_bg"],
+            plot_bgcolor=tokens["plotly_plot"],
             margin=dict(l=20, r=20, t=55, b=30),
         )
         st.plotly_chart(fig, width="stretch")
@@ -1470,7 +1592,7 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
         fig_p.update_layout(
             font=_plotly_font(tokens),
             paper_bgcolor=tokens["plotly_bg"],
-            plot_bgcolor=tokens["plotly_bg"],
+            plot_bgcolor=tokens["plotly_plot"],
             margin=dict(l=20, r=20, t=55, b=30),
         )
         st.plotly_chart(fig_p, width="stretch")
@@ -1526,13 +1648,13 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             title="模擬上線新案件的詐騙攔獲率比較（HistGBM 表現最佳）",
             labels={"recall_at_5fpr": "5% 誤擋率下詐騙攔獲率", "model": "模型", "roc_auc": "ROC-AUC"},
             color="roc_auc",
-            color_continuous_scale="Teal",
+            color_continuous_scale="Blues",
             template=tokens["plotly_template"],
         )
         fig_m.update_layout(
             font=_plotly_font(tokens),
             paper_bgcolor=tokens["plotly_bg"],
-            plot_bgcolor=tokens["plotly_bg"],
+            plot_bgcolor=tokens["plotly_plot"],
             margin=dict(l=20, r=20, t=50, b=30),
         )
         st.plotly_chart(fig_m, width="stretch")
@@ -1619,7 +1741,7 @@ def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.Data
             )
             records.append(
                 {
-                    "案例編號": raw.get("case_id"),
+                    "案例編號": _short_case_id(raw.get("case_id")),
                     "案例說明": raw.get("case_title"),
                     "年齡": int(float(raw.get("customer_age", 0))),
                     "真實": "詐騙(1)" if int(raw.get("true_fraud_bool", 0)) == 1 else "正常(0)",
@@ -1635,13 +1757,13 @@ def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.Data
             width="stretch",
             hide_index=True,
             column_config={
-                "案例編號": st.column_config.TextColumn(width=185),
-                "案例說明": st.column_config.TextColumn(width=200),
+                "案例編號": st.column_config.TextColumn(width=100),
+                "案例說明": st.column_config.TextColumn(width=245),
                 "年齡": st.column_config.NumberColumn(width=55),
                 "真實": st.column_config.TextColumn(width=70),
                 "機率": st.column_config.NumberColumn(format="%.4f", width=70),
-                "預期 (F1/F3)": st.column_config.TextColumn(width=175),
-                "實際 (F1/F3)": st.column_config.TextColumn(width=175),
+                "預期 (F1/F3)": st.column_config.TextColumn(width=185),
+                "實際 (F1/F3)": st.column_config.TextColumn(width=185),
                 "驗收": st.column_config.TextColumn(width=80),
             },
         )
@@ -1692,11 +1814,11 @@ def main() -> None:
     inject_custom_css(tokens)
 
     st.markdown(
-        """
+        f"""
         <div class="hero-banner">
-            <span class="hero-badge" style="color:#99F6E4 !important;">國立臺北教育大學 AI 競賽｜AI 程式設計組參賽系統</span>
-            <div class="hero-title" style="color:#FFFFFF !important;">🛡️ 打詐不誤殺：線上開戶風險分流與公平性審計系統</div>
-            <p class="hero-sub" style="color:#CBD5E1 !important;">
+            <span class="hero-badge" style="color:{tokens['hero_badge_text']} !important;">國立臺北教育大學 AI 競賽｜AI 程式設計組參賽系統</span>
+            <div class="hero-title" style="color:{tokens['hero_title']} !important;">🛡️ 打詐不誤殺：線上開戶風險分流與公平性審計系統</div>
+            <p class="hero-sub" style="color:{tokens['hero_sub']} !important;">
                 以 200 萬筆銀行開戶模擬資料實測打造：先自動辨識未填寫欄位並防止資料污染，再結合行為偏離偵測與綠／黃／紅三層風險分流，同時透過依年齡層校正的公平門檻，把 50 歲以上正常長輩的誤擋率由 10.81% 大幅降至 4.82%。
             </p>
         </div>
