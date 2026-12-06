@@ -91,6 +91,15 @@ PROXY_SHORT_ZH = {
     "income": "年收入水準",
 }
 
+CASE_SHORT_TITLES = {
+    "CASE_01_SENIOR_RESCUED": "高齡正常戶 F1 誤殺 → F3 平反",
+    "CASE_02_FRAUD_RED_ALERT": "高風險詐騙 → 紅燈即時攔截",
+    "CASE_03_GRAY_ZONE_OTP": "灰區疑似案 → 黃燈簡訊覆核",
+    "CASE_04_YOUNG_LEGIT_PASS": "低風險正常戶 → 綠燈秒速通過",
+    "CASE_05_SENIOR_TRUE_FRAUD": "高齡真實詐騙 → F3 精準攔獲",
+    "CASE_06_YOUNG_FRAUD_F3_GAIN": "中青年偽裝詐 → F3 校準補捉",
+}
+
 
 def _short_case_id(case_id: object) -> str:
     """Shorten long CSV IDs (e.g. CASE_02_FRAUD_RED_ALERT -> CASE_02) for clean display."""
@@ -483,7 +492,7 @@ def inject_custom_css(t: dict) -> None:
         }}
         .block-container {{
             max-width: 1280px;
-            padding-top: 1.35rem !important;
+            padding-top: 0.9rem !important;
             padding-bottom: 2.5rem;
         }}
 
@@ -713,9 +722,9 @@ def inject_custom_css(t: dict) -> None:
             backdrop-filter: blur(24px) saturate(180%);
             -webkit-backdrop-filter: blur(24px) saturate(180%);
             color: {t['hero_title']} !important;
-            padding: 22px 28px;
-            border-radius: 22px;
-            margin-bottom: 14px;
+            padding: 16px 24px;
+            border-radius: 20px;
+            margin-bottom: 10px;
             border: 1px solid {t['hero_border']};
             box-shadow: {t['card_shadow']};
         }}
@@ -724,25 +733,25 @@ def inject_custom_css(t: dict) -> None:
             background: {t['hero_badge_bg']};
             color: {t['hero_badge_text']} !important;
             border: 1px solid {t['hero_badge_border']};
-            padding: 4px 12px;
+            padding: 3px 11px;
             border-radius: 999px;
-            font-size: 0.79rem;
+            font-size: 0.77rem;
             font-weight: 600;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
         }}
         .hero-banner .hero-title, [data-testid="stMarkdownContainer"] .hero-banner .hero-title {{
-            font-size: 1.72rem;
+            font-size: 1.54rem;
             font-weight: 700;
             letter-spacing: -0.015em;
-            line-height: 1.28;
-            margin: 0 0 8px 0;
+            line-height: 1.25;
+            margin: 0 0 6px 0;
             color: {t['hero_title']} !important;
         }}
         .hero-banner .hero-sub, [data-testid="stMarkdownContainer"] .hero-banner .hero-sub {{
-            font-size: 0.94rem;
+            font-size: 0.90rem;
             color: {t['hero_sub']} !important;
             margin: 0;
-            line-height: 1.58;
+            line-height: 1.50;
         }}
 
         /* iOS Segmented Glass Tab Bar */
@@ -1056,6 +1065,101 @@ def inject_custom_css(t: dict) -> None:
         .tbl-pill-green {{ background: {t['pill_green_bg']}; color: {t['pill_green_text']}; border: 1px solid {t['pill_green_border']}; }}
         .tbl-pill-amber {{ background: {t['pill_yellow_bg']}; color: {t['pill_yellow_text']}; border: 1px solid {t['pill_yellow_border']}; }}
         .tbl-pill-red {{ background: {t['pill_red_bg']}; color: {t['pill_red_text']}; border: 1px solid {t['pill_red_border']}; }}
+
+        /* Algorithm Blueprint Flow & Formula Cards + What-If Counterfactual Lab */
+        .algo-flow {{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 10px 0 16px 0;
+        }}
+        @media (max-width: 980px) {{
+            .algo-flow {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }}
+        }}
+        .algo-stage {{
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-top: 3px solid {t['primary']};
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: {t['card_shadow']};
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }}
+        .algo-stage-num {{
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: {t['primary_soft_text'] if t['is_dark'] else t['primary']};
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }}
+        .algo-stage-title {{
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: {t['text']};
+        }}
+        .algo-stage-desc {{
+            font-size: 0.83rem;
+            color: {t['text_muted']};
+            line-height: 1.48;
+        }}
+        .algo-stage-io {{
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 0.77rem;
+            background: {t['code_bg']};
+            color: {t['code_text']};
+            padding: 4px 8px;
+            border-radius: 8px;
+            width: fit-content;
+        }}
+        .algo-card {{
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-radius: 18px;
+            padding: 16px 18px;
+            box-shadow: {t['card_shadow']};
+            height: 100%;
+            margin-bottom: 10px;
+        }}
+        .algo-card-title {{
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: {t['text']};
+            margin-bottom: 8px;
+        }}
+        .algo-formula {{
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 0.82rem;
+            background: {t['code_block_bg']};
+            border: 1px solid {t['code_block_border']};
+            color: {t['code_text']};
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin: 6px 0 8px 0;
+            overflow-x: auto;
+            line-height: 1.5;
+        }}
+        .whatif-box {{
+            background: {t['glass_bg']};
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid {t['glass_border']};
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: {t['card_shadow']};
+            height: 100%;
+        }}
+        .whatif-delta-up {{ background: {t['pill_red_bg']}; color: {t['pill_red_text']}; border: 1px solid {t['pill_red_border']}; padding: 2px 9px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }}
+        .whatif-delta-down {{ background: {t['pill_green_bg']}; color: {t['pill_green_text']}; border: 1px solid {t['pill_green_border']}; padding: 2px 9px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }}
+        .whatif-delta-flat {{ background: {t['surface_alt']}; color: {t['text_muted']}; border: 1px solid {t['glass_border']}; padding: 2px 9px; border-radius: 999px; font-size: 0.80rem; font-weight: 700; }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -1397,10 +1501,13 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
     with col_sel:
         if cases_df is not None and not cases_df.empty:
             options: list[tuple[str, str]] = [
-                (f"📌 {_short_case_id(row['case_id'])}｜{row['case_title']}", str(row["case_id"]))
+                (
+                    f"📌 {_short_case_id(row['case_id'])}｜{CASE_SHORT_TITLES.get(str(row['case_id']), str(row['case_title']))}",
+                    str(row["case_id"]),
+                )
                 for _, row in cases_df.iterrows()
             ]
-            options.append(("🎛️ 自由模擬（手動輸入申請人條件）", "__CUSTOM__"))
+            options.append(("🎛️ 自由模擬（手動輸入條件）", "__CUSTOM__"))
             labels = [o[0] for o in options]
             cids = [o[1] for o in options]
             cur_idx = cids.index(st.session_state["active_case"]) if st.session_state["active_case"] in cids else 0
@@ -1828,6 +1935,84 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
         )
 
     st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+    st.markdown("#### 🧪 即時反事實壓力測試（一鍵比較條件微調影響）")
+    st.caption("評審與使用者可直接切換下方對照情境，即時驗證單一條件改變如何影響詐騙風險機率、適用公平門檻與最終放行結果。")
+    whatif_options = [
+        "🎂 切換相反年齡組（50+ ↔ 35 歲）",
+        "🛡️ 強化身分保護訊號（市話＋企業信箱＋高相符）",
+        "🚨 疊加高風險詐騙訊號（無市話＋高信用風險）",
+    ]
+    whatif_mode = st.radio(
+        "選擇反事實實驗情境",
+        whatif_options,
+        index=0,
+        horizontal=True,
+        label_visibility="collapsed",
+        key=f"whatif_mode_{case_key}",
+    )
+    cf_row = dict(query_row)
+    if whatif_mode.startswith("🎂"):
+        target_age = 35 if int(customer_age) >= 50 else 60
+        cf_row["customer_age"] = target_age
+        cf_desc = f"維持其餘 31 項條件完全不變，僅將年齡由 {int(customer_age)} 歲調整為 {target_age} 歲。"
+    elif whatif_mode.startswith("🛡️"):
+        cf_row.update({"phone_home_valid": 1, "email_is_free": 0, "name_email_similarity": 0.88, "has_other_cards": 1})
+        cf_desc = "補齊有效市話、改為公司或付費信箱、姓名信箱相符度升至 88%，並設為已持有他行信用卡。"
+    else:
+        cf_row.update({"phone_home_valid": 0, "email_is_free": 1, "name_email_similarity": 0.08, "credit_risk_score": 260})
+        cf_desc = "移除有效市話、使用免費信箱、姓名信箱相符度降至 8%，並將信用風險分數拉高至 260。"
+
+    cf_res = engine.predict_single(cf_row)
+    orig_pct = res["fraud_prob"] * 100.0
+    cf_pct = cf_res["fraud_prob"] * 100.0
+    delta_pp = cf_pct - orig_pct
+    if delta_pp > 0.05:
+        delta_cls, delta_txt = "whatif-delta-up", f"風險 +{delta_pp:.2f}%"
+    elif delta_pp < -0.05:
+        delta_cls, delta_txt = "whatif-delta-down", f"風險 {delta_pp:.2f}%"
+    else:
+        delta_cls, delta_txt = "whatif-delta-flat", "風險持平"
+
+    wf1, wf2 = st.columns(2, gap="medium")
+    with wf1:
+        orig_pill = _triage_pill_class(res["f3_triage"])
+        st.markdown(
+            f"""
+            <div class="whatif-box">
+                <div class="card-header-row">
+                    <span class="card-title">📌 目前申請條件</span>
+                    <span class="pill {orig_pill}">{html.escape(res['f3_triage'])}</span>
+                </div>
+                <div class="card-meta">
+                    <div><b>預估風險：</b><code class="mono">{orig_pct:.2f}%</code>（適用公平門檻 <code class="mono">{res['f3_threshold'] * 100:.2f}%</code>）</div>
+                    <div><b>年齡層分組：</b>{'50 歲以上・高齡保護組' if res['is_senior'] else '50 歲以下・一般年齡組'}</div>
+                    <div style="color:{tokens['text_muted']}; font-size:0.84rem; margin-top:6px;">基準對照案例，用於觀察模型邊際敏感度與公平門檻效力。</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with wf2:
+        cf_pill = _triage_pill_class(cf_res["f3_triage"])
+        decision_changed = cf_res["f3_triage"] != res["f3_triage"]
+        change_note = "🔄 分流決策已改變！" if decision_changed else "✅ 維持原分流等級"
+        st.markdown(
+            f"""
+            <div class="whatif-box" style="border-left:4px solid {tokens['primary']};">
+                <div class="card-header-row">
+                    <span class="card-title">🧪 反事實模擬後 <span class="{delta_cls}">{delta_txt}</span></span>
+                    <span class="pill {cf_pill}">{html.escape(cf_res['f3_triage'])}</span>
+                </div>
+                <div class="card-meta">
+                    <div><b>模擬風險：</b><code class="mono">{cf_pct:.2f}%</code>（適用公平門檻 <code class="mono">{cf_res['f3_threshold'] * 100:.2f}%</code>）｜<b>{change_note}</b></div>
+                    <div style="color:{tokens['text_muted']}; font-size:0.84rem; margin-top:6px;">{html.escape(cf_desc)}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
     render_attribution_chart(engine, query_row, res["fraud_prob"], tokens)
 
     st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
@@ -1868,6 +2053,11 @@ def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFra
             )
 
 
+def _reset_batch_sliders(default_old_pct: float) -> None:
+    st.session_state["batch_tau_old"] = float(default_old_pct)
+    st.session_state["batch_red_mult"] = 1.0
+
+
 def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None, tokens: dict) -> None:
     st.subheader("📂 銀行批次申請案風險分流模擬")
     if engine is None:
@@ -1906,13 +2096,66 @@ def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame |
         render_glass_notice("檔案為空", "上傳檔案無任何申請紀錄，請確認內容後重試。", "warn", tokens)
         return
 
-    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-    preds = engine.predict_batch(batch_df)
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+    default_old_pct = round(float(engine.thresholds["f3_old"]) * 100.0, 2)
+    with st.expander("🎛️ 銀行風控門檻壓力測試（拖曳觀察自動放行率與人工覆核量權衡）", expanded=False):
+        s_c1, s_c2, s_c3 = st.columns([2.0, 2.0, 1.0], vertical_alignment="bottom")
+        with s_c1:
+            tau_old_pct = st.slider(
+                "高齡公平覆核門檻 τ_old（%）",
+                min_value=2.0,
+                max_value=15.0,
+                value=float(default_old_pct),
+                step=0.1,
+                key="batch_tau_old",
+                help="調高門檻可釋放更多正常長輩免覆核直通，調低則更保守防呆；系統預設為 8.61%（達成預測均等比率 0.9681）。",
+            )
+        with s_c2:
+            red_mult = st.slider(
+                "紅燈即時攔截嚴格度倍率",
+                min_value=0.5,
+                max_value=2.0,
+                value=1.0,
+                step=0.1,
+                key="batch_red_mult",
+                help="1.0x 為實測預設值；調小 (<1.0x) 會更積極直接紅燈阻斷，調大 (>1.0x) 則將邊界案件轉入黃燈人工/OTP 覆核。",
+            )
+        with s_c3:
+            st.button(
+                "↺ 恢復預設",
+                width="stretch",
+                key="batch_reset_thr",
+                on_click=_reset_batch_sliders,
+                args=(float(default_old_pct),),
+            )
+
+    raw_preds = engine.predict_batch(batch_df)
+    is_default_sim = (abs(tau_old_pct - default_old_pct) < 0.06) and (abs(red_mult - 1.0) < 1e-6)
+    base_red_old = float(engine.thresholds.get("triage_red_f3_old", 0.172))
+    base_red_young = float(engine.thresholds.get("triage_red_f3_young", 0.1075))
+    preds: list[dict] = []
+    for p in raw_preds:
+        item = dict(p)
+        if not is_default_sim:
+            prob = float(p["fraud_prob"])
+            is_sen = bool(p["is_senior"])
+            tau_y = (tau_old_pct / 100.0) if is_sen else float(engine.thresholds["f3_young"])
+            tau_r = max(tau_y * 1.15, (base_red_old if is_sen else base_red_young) * red_mult)
+            flagged = prob >= tau_y
+            triage = "紅燈-即時攔截" if prob >= tau_r else ("黃燈-OTP/KYC覆核" if prob >= tau_y else "綠燈-自動通過")
+            item["f3_threshold"] = tau_y
+            item["f3_flagged"] = flagged
+            item["f3_triage"] = triage
+            item["fairness_rescued"] = bool(is_sen and p["f1_flagged"] and not flagged)
+        preds.append(item)
+
     total_n = len(preds)
     green_f3 = sum(1 for p in preds if p["f3_triage"].startswith("綠燈"))
     yellow_f3 = sum(1 for p in preds if p["f3_triage"].startswith("黃燈"))
     red_f3 = sum(1 for p in preds if p["f3_triage"].startswith("紅燈"))
     rescued_n = sum(1 for p in preds if p["fairness_rescued"])
+    if not is_default_sim:
+        st.caption(f"⚙️ 目前壓力測試參數：高齡公平門檻 `τ_old = {tau_old_pct:.2f}%` ｜ 紅燈攔截倍率 `{red_mult:.1f}x`")
 
     k1, k2, k3, k4 = st.columns(4, gap="medium")
     with k1:
@@ -2079,7 +2322,8 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
             textfont=dict(color=tokens["text"], size=12),
             cliponaxis=False,
         )
-        fig_p.update_xaxes(range=[-0.74, 0.64])
+        fig_p.update_xaxes(range=[-0.84, 0.68])
+        fig_p.update_yaxes(ticklabelstandoff=10)
         apply_plotly_glass_layout(
             fig_p,
             tokens,
@@ -2099,12 +2343,170 @@ def render_fairness_tab(summary: dict, tokens: dict) -> None:
 
 
 def render_architecture_tab(summary: dict, tokens: dict) -> None:
-    st.subheader("📊 系統運作原理與 200 萬筆實測對照基準")
-    sub1, sub2, sub3 = st.tabs(["1. 資料防呆清洗與防洩漏", "2. 五大模型實測與三層分流", "3. 關鍵風險指標與行為規則"])
+    st.subheader("🧬 演算法架構設計與 200 萬筆實測對照基準")
+    sub0, sub1, sub2, sub3 = st.tabs(
+        [
+            "0. 核心演算法與架構",
+            "1. 資料防呆與防洩漏",
+            "2. 五大模型與分流實測",
+            "3. 可解釋性與白箱規則",
+        ]
+    )
+
+    with sub0:
+        a1, a2, a3, a4 = st.columns(4, gap="medium")
+        with a1:
+            render_kpi_card("實測資料規模", "200 萬筆", "Base + Variant II 跨月驗證", tone="neutral")
+        with a2:
+            render_kpi_card("推論特徵維度", "68 維串聯", "清洗編碼 + K-Means 幾何距離", tone="teal")
+        with a3:
+            render_kpi_card("模型檔案體積", "0.36 MB", "完全離線推論・零外部 API", tone="teal")
+        with a4:
+            render_kpi_card("單筆即時延遲", "~45 ms", "含分流計算與 15 項局部歸因", tone="neutral")
+
+        st.markdown(
+            """
+            <div class="algo-flow">
+                <div class="algo-stage">
+                    <div class="algo-stage-num">Stage 0・防污染時序前處理</div>
+                    <div class="algo-stage-title">隱性缺值辨識 × 嚴格時序切分</div>
+                    <div class="algo-stage-desc">精準識別 <code>-1</code> 與負餘額為「未填寫」並保留合法負值（信用分／速率），依月份切分訓練、校準與盲測。</div>
+                    <div class="algo-stage-io">30 raw cols → 56 clean dims</div>
+                </div>
+                <div class="algo-stage">
+                    <div class="algo-stage-num">Stage 1・非監督幾何偵測</div>
+                    <div class="algo-stage-title">正常流形 K-Means 異常距離</div>
+                    <div class="algo-stage-desc">僅使用訓練期「正常開戶樣本 (y=0)」建立 K=5 正常行為群心，計算新申請與最近正常群心的歐氏偏離度。</div>
+                    <div class="algo-stage-io">61 dims → +7 anomaly dims (68D)</div>
+                </div>
+                <div class="algo-stage">
+                    <div class="algo-stage-num">Stage 2・監督式核心分類</div>
+                    <div class="algo-stage-title">HistGBM 梯度提升與三層分流</div>
+                    <div class="algo-stage-desc">以 255-bin 直方圖 GBDT 優化高不平衡機率預測，於 FPR ≤ 5% 銀行上限下輸出綠／黃／紅三層決策。</div>
+                    <div class="algo-stage-io">ROC-AUC 0.8943｜Recall 55.53%</div>
+                </div>
+                <div class="algo-stage">
+                    <div class="algo-stage-num">Stage 3–4・公平性 × 雙軌可解釋</div>
+                    <div class="algo-stage-title">分群預測均等校準 × 白箱規則</div>
+                    <div class="algo-stage-desc">於 Month 6 獨立校準 <code>&lt;50</code> 與 <code>≥50</code> 歲門檻解決代理偏見，並以局部遮蔽歸因＋Apriori 規則解釋原因。</div>
+                    <div class="algo-stage-io">高齡誤擋 10.81%→4.82% (PE 0.968)</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        m_left, m_right = st.columns(2, gap="medium")
+        with m_left:
+            st.markdown(
+                f"""
+                <div class="algo-card">
+                    <div class="algo-card-title">📐 Stage 0–1：防污染清洗與正常流形異常距離</div>
+                    <div class="algo-formula">
+                        x_clean = NaN if (c ∈ S_sentinel and x &lt; 0) else x<br>
+                        d_min(x) = min_{{k=1..5}} || z(x) - μ_k ||_2 ,  μ_k ∈ KMeans(D_train | y=0)
+                    </div>
+                    <div style="font-size:0.87rem; color:{tokens['text_muted']}; line-height:1.58;">
+                        • <b>Sentinel Isolation</b>：區分「未填寫哨兵碼 (<code class="mono">-1</code>)」與正常負值 (<code class="mono">credit_risk_score</code>、<code class="mono">velocity_*</code>)，先建立 <code class="mono">_is_missing</code> 旗標再由訓練集中位數安全補值。<br>
+                        • <b>Strict Temporal Split</b>：所有統計量與群心皆只從 <b>Month 0–5</b> 學習，於 <b>Month 6</b> 校準，並於未曾見過的 <b>Month 7</b> 進行真實盲測。
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with m_right:
+            st.markdown(
+                f"""
+                <div class="algo-card">
+                    <div class="algo-card-title">⚖️ Stage 2–4：分群預測均等校準與雙軌可解釋推論</div>
+                    <div class="algo-formula">
+                        τ_g* = inf {{ τ ∈ (0,1) : FPR_M6(τ | G=g) ≤ 0.05 }}<br>
+                        PE_Ratio = min(FPR_&lt;50, FPR_≥50) / max(FPR_&lt;50, FPR_≥50) = 0.9681
+                    </div>
+                    <div style="font-size:0.87rem; color:{tokens['text_muted']}; line-height:1.58;">
+                        • <b>為何不直接刪年齡欄位？</b> 刪除年齡（F2）仍會透過關聯代理特徵推測年齡，導致高齡誤擋率仍高達 <b>8.73%</b>；採驗證集後處理分群校準（<code class="mono">τ_&lt;50=3.16%</code>、<code class="mono">τ_≥50=8.61%</code>）可將 PE Ratio 推升至 <b>0.9681</b>（極端偏見環境 <b>0.9912</b>）。<br>
+                        • <b>Dual XAI</b>：單筆以批量局部遮蔽 <code class="mono">Δ_j(x) = P(x) - P(x_{{-j}})</code> 計算特徵推動力，並結合訓練集挖掘之 Apriori 複合規則（Lift 最高 6.14 倍）。
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        wcss_dict = summary["stage1_kmeans"]["wcss_by_k"]
+        wcss_df = pd.DataFrame(
+            [{"K": int(k), "WCSS": float(v), "狀態": "最佳群數 K=5（手肘轉折）" if int(k) == 5 else "候選群數"} for k, v in wcss_dict.items()]
+        ).sort_values("K")
+        fig_elbow = go.Figure()
+        fig_elbow.add_trace(
+            go.Scatter(
+                x=wcss_df["K"],
+                y=wcss_df["WCSS"],
+                mode="lines+markers",
+                line=dict(color=tokens["primary"], width=2.5),
+                marker=dict(
+                    size=[14 if k == 5 else 8 for k in wcss_df["K"]],
+                    color=[tokens["red"] if k == 5 else tokens["primary"] for k in wcss_df["K"]],
+                    line=dict(color=tokens["marker_ring"], width=2),
+                ),
+                hovertemplate="群數 K=%{x}<br>群內誤差平方和 WCSS=%{y:,.0f}<extra></extra>",
+                showlegend=False,
+            )
+        )
+        wcss_k5 = float(wcss_dict["5"])
+        fig_elbow.add_annotation(
+            x=5,
+            y=wcss_k5,
+            text="<b>選定最佳分群數 K = 5</b>",
+            showarrow=True,
+            arrowhead=2,
+            ax=45,
+            ay=-32,
+            bgcolor=tokens["primary"],
+            bordercolor=tokens["primary"],
+            borderpad=5,
+            font=dict(size=12, color="#FFFFFF"),
+        )
+        fig_elbow.update_layout(
+            title=dict(text="Stage 1 正常行為流形 K-Means 群數選擇手肘曲線（WCSS vs. K）", font=dict(size=14, color=tokens["text"])),
+            xaxis=dict(title="分群數量 K", dtick=1),
+            yaxis=dict(title="群內誤差平方和 (WCSS)"),
+        )
+        apply_plotly_glass_layout(
+            fig_elbow,
+            tokens,
+            height=300,
+            margin=dict(l=28, r=28, t=54, b=42),
+            showlegend=False,
+            x_grid=True,
+            y_grid=True,
+            keep_annotation_colors=True,
+        )
+        st.plotly_chart(fig_elbow, width="stretch", theme=None)
 
     with sub1:
         st.markdown("#### 1. 未修補「未填寫欄位 (-1 / 負值)」前的統計失真幅度")
-        contam_df = pd.DataFrame(summary["stage0_contamination"]).copy()
+        contam_raw = pd.DataFrame(summary["stage0_contamination"]).copy()
+        contam_plot = contam_raw[contam_raw["mean_distortion_pct"].abs() > 0.01].copy()
+        contam_plot["feature_zh"] = contam_plot["column"].map(lambda c: PROXY_SHORT_ZH.get(c, FEATURE_ZH_MAP.get(c, c)))
+        contam_plot = contam_plot.sort_values("mean_distortion_pct", ascending=True)
+        contam_plot["lbl"] = contam_plot["mean_distortion_pct"].map(lambda v: f"{v:.2f}%")
+        fig_distort = px.bar(
+            contam_plot,
+            x="mean_distortion_pct",
+            y="feature_zh",
+            orientation="h",
+            text="lbl",
+            title="隱性缺值 (-1 / 負數) 造成的平均數低估失真幅度 (%)",
+            labels={"mean_distortion_pct": "平均數失真百分比 (%)", "feature_zh": ""},
+            color_discrete_sequence=[tokens["red"]],
+            template=tokens["plotly_template"],
+        )
+        fig_distort.update_traces(textposition="outside", textfont=dict(color=tokens["text"], size=12), cliponaxis=False)
+        fig_distort.update_xaxes(range=[-95, 10])
+        apply_plotly_glass_layout(fig_distort, tokens, height=280, margin=dict(l=20, r=32, t=54, b=40), showlegend=False, x_grid=True, y_grid=False)
+        st.plotly_chart(fig_distort, width="stretch", theme=None)
+
+        contam_df = contam_raw.copy()
         contam_df["column"] = contam_df["column"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
         contam_df.columns = ["欄位名稱", "未填寫比例", "修正前平均", "修正後真實平均", "修正前中位數", "修正後中位數", "平均數失真 (%)"]
         render_glass_table(contam_df.round(4), tokens)
@@ -2153,12 +2555,62 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
         apply_plotly_glass_layout(
             fig_m,
             tokens,
-            height=350,
+            height=340,
             margin=dict(l=24, r=42, t=56, b=42),
             x_grid=True,
             y_grid=False,
         )
         st.plotly_chart(fig_m, width="stretch", theme=None)
+
+        cm_col, cv_col = st.columns(2, gap="medium")
+        with cm_col:
+            hist_rec = next((r for r in summary["stage2_models_m7_test"] if "HistGBM" in r["model"]), summary["stage2_models_m7_test"][0])
+            cm = hist_rec["cm"]
+            z_vals = [[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]]
+            text_vals = [
+                [f"<b>TN (正常放行)</b><br>{cm['tn']:,}", f"<b>FP (正常誤擋)</b><br>{cm['fp']:,}"],
+                [f"<b>FN (詐騙漏網)</b><br>{cm['fn']:,}", f"<b>TP (成功抓詐)</b><br>{cm['tp']:,}"],
+            ]
+            fig_cm = go.Figure(
+                go.Heatmap(
+                    z=[[0.15, 0.42], [0.28, 0.92]],
+                    x=["模型預測：放行 (0)", "模型預測：攔截 (1)"],
+                    y=["真實正常 (0)", "真實詐騙 (1)"],
+                    text=text_vals,
+                    texttemplate="%{text}",
+                    textfont=dict(size=13, color="#FFFFFF" if tokens["is_dark"] else "#0F172A"),
+                    colorscale=[[0.0, "#DBEAFE"], [0.5, "#60A5FA"], [1.0, "#2563EB"]] if not tokens["is_dark"] else [[0.0, "#1E293B"], [0.5, "#1D4ED8"], [1.0, "#2563EB"]],
+                    showscale=False,
+                    customdata=z_vals,
+                    hovertemplate="%{y} / %{x}<br>案件數: %{customdata:,}<extra></extra>",
+                )
+            )
+            fig_cm.update_yaxes(autorange="reversed")
+            fig_cm.update_layout(title=dict(text="HistGBM Month 7 盲測混淆矩陣 (N=96,843)", font=dict(size=14, color=tokens["text"])))
+            apply_plotly_glass_layout(fig_cm, tokens, height=320, margin=dict(l=24, r=24, t=54, b=40), showlegend=False, x_grid=False, y_grid=False)
+            st.plotly_chart(fig_cm, width="stretch", theme=None)
+
+        with cv_col:
+            tcv_df = pd.DataFrame(summary["stage2_temporal_cv"]).copy()
+            tcv_df["model_lbl"] = tcv_df["model"].map(lambda m: "HistGBM (本系統)" if "HistGBM" in m else "邏輯迴歸 (Baseline)")
+            fig_tcv = px.line(
+                tcv_df,
+                x="fold",
+                y="recall_at_5fpr",
+                color="model_lbl",
+                markers=True,
+                text=tcv_df["recall_at_5fpr"].map(lambda v: f"{v:.1%}"),
+                title="跨月份滾動時序驗證 (Rolling Temporal CV) 抓詐穩定度",
+                labels={"fold": "時序滾動視窗", "recall_at_5fpr": "5% 誤擋下抓詐率", "model_lbl": "模型"},
+                color_discrete_map={"HistGBM (本系統)": tokens["primary"], "邏輯迴歸 (Baseline)": "#94A3B8"},
+                template=tokens["plotly_template"],
+            )
+            fig_tcv.update_layout(title=dict(y=0.96, yanchor="top"))
+            fig_tcv.update_traces(textposition="top center", textfont=dict(color=tokens["text"], size=11), line=dict(width=2.8), marker=dict(size=9))
+            fig_tcv.update_yaxes(range=[0.48, 0.60], tickformat=".0%")
+            apply_plotly_glass_layout(fig_tcv, tokens, height=320, margin=dict(l=24, r=24, t=90, b=40), horizontal_legend=True, legend_y=1.02, x_grid=True, y_grid=True)
+            st.plotly_chart(fig_tcv, width="stretch", theme=None)
+
         m_df_disp = m_df.rename(
             columns={
                 "model": "模型",
@@ -2203,11 +2655,30 @@ def render_architecture_tab(summary: dict, tokens: dict) -> None:
             show_figure("07_ablation_and_confusion_triage.png", "Plot 07: 特徵消融、混淆矩陣與三層分流")
 
     with sub3:
+        imp_raw = pd.DataFrame(summary["stage3_top12_permutation_importance"]).copy()
+        imp_raw["feature_zh"] = imp_raw["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
+        imp_plot = imp_raw.sort_values("importance_mean", ascending=True).copy()
+        imp_plot["lbl"] = imp_plot["importance_mean"].map(lambda v: f"{v:.4f}")
+        fig_imp = px.bar(
+            imp_plot,
+            x="importance_mean",
+            y="feature_zh",
+            orientation="h",
+            text="lbl",
+            title="全系統 Permutation Importance 關鍵防詐特徵 Top 12",
+            labels={"importance_mean": "排列打亂後 ROC-AUC 下降量（越高越重要）", "feature_zh": ""},
+            color_discrete_sequence=[tokens["primary"]],
+            template=tokens["plotly_template"],
+        )
+        fig_imp.update_traces(textposition="outside", textfont=dict(color=tokens["text"], size=11), cliponaxis=False)
+        fig_imp.update_xaxes(range=[0.0, float(imp_plot["importance_mean"].max()) * 1.22])
+        apply_plotly_glass_layout(fig_imp, tokens, height=360, margin=dict(l=20, r=40, t=54, b=42), showlegend=False, x_grid=True, y_grid=False)
+        st.plotly_chart(fig_imp, width="stretch", theme=None)
+
         c1, c2 = st.columns(2)
         with c1:
             st.markdown("#### 影響判斷最關鍵的 12 項特徵")
-            imp_df = pd.DataFrame(summary["stage3_top12_permutation_importance"]).copy()
-            imp_df["feature"] = imp_df["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
+            imp_df = imp_raw[["feature_zh", "importance_mean", "importance_std"]].copy()
             imp_df.columns = ["關鍵特徵", "重要度平均下降", "標準差"]
             render_glass_table(imp_df.round(5), tokens)
         with c2:
@@ -2335,7 +2806,7 @@ def main() -> None:
             "🛡️ 單筆即時試算",
             "📂 批次審核模擬",
             "⚖️ 公平性檢測",
-            "📊 系統原理與實測",
+            "🧬 演算法與實測",
             "✅ 測試案例驗收",
         ]
     )
