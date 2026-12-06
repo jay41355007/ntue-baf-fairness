@@ -1,0 +1,1476 @@
+"""Interactive Streamlit Demo for NTUE AI Competition (AI 程式設計組)."""
+
+from __future__ import annotations
+
+import html
+import json
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from src.inference import BAFInferenceEngine, DEFAULT_BUNDLE_PATH
+
+ROOT_DIR = Path(__file__).resolve().parent
+SUMMARY_PATH = ROOT_DIR / "assets" / "results_summary.json"
+FIGURES_DIR = ROOT_DIR / "assets" / "figures"
+CASES_PATH = ROOT_DIR / "artifacts" / "sample_test_cases.csv"
+
+st.set_page_config(
+    page_title="打詐不誤殺｜線上開戶風險分流與公平性審計系統",
+    page_icon="🛡️",
+    layout="wide",
+)
+
+HOUSING_LABELS = {
+    "BA": "自有住宅／無房貸（高齡常見・代碼 BA）",
+    "BB": "房貸自住（穩定型・代碼 BB）",
+    "BC": "一般租屋（最常見基準・代碼 BC）",
+    "BD": "與配偶／家人同住（代碼 BD）",
+    "BE": "外宿租屋／中青年常見（代碼 BE）",
+    "BF": "親友借住／宿舍（代碼 BF）",
+    "BG": "其他居住型態（少見・代碼 BG）",
+}
+
+DEVICE_OS_LABELS = {
+    "windows": "Windows 電腦",
+    "macintosh": "蘋果 Mac 電腦",
+    "linux": "Linux 電腦",
+    "x11": "X11 桌面系統",
+    "other": "手機或其他裝置",
+}
+
+HIDDEN_MISSING_COL_NAMES = {
+    "prev_address_months_count": "前一個住址未填寫（原始紀錄為 -1）",
+    "current_address_months_count": "現居地址月數未填寫（原始紀錄為 -1）",
+    "bank_months_count": "原銀行往來年資未填寫（原始紀錄為 -1）",
+    "session_length_in_minutes": "線上停留時間未記錄（原始紀錄為 -1）",
+    "device_distinct_emails_8w": "8 週裝置信箱數未記錄（原始紀錄為 -1）",
+    "intended_balcon_amount": "預計首次存入金額未填寫（原始紀錄為負值）",
+    "customer_age": "申請人年齡異常（原始紀錄為負值）",
+}
+
+FEATURE_ZH_MAP = {
+    "date_of_birth_distinct_emails_4w": "同生日近4週關聯信箱數",
+    "employment_status_CC": "就業狀態為類別 CC（如退休／特定族群）",
+    "employment_status_CA": "就業狀態為類別 CA（一般受僱）",
+    "housing_status_BA": "居住分類為類別 BA",
+    "housing_status_BE": "居住分類為類別 BE",
+    "current_address_months_count": "現居地址居住月數",
+    "prev_address_months_count": "前一個住址居住月數",
+    "bank_months_count": "原銀行往來月數",
+    "intended_balcon_amount": "預計首次存入金額",
+    "session_length_in_minutes": "線上申請停留時間（分鐘）",
+    "device_distinct_emails_8w": "8 週同裝置關聯信箱數",
+    "customer_age": "申請人年齡",
+    "phone_home_valid": "室內電話是否有效",
+    "phone_mobile_valid": "行動電話是否有效",
+    "device_os_windows": "使用 Windows 電腦申請",
+    "name_email_similarity": "姓名與電子信箱相符度",
+    "has_other_cards": "是否持有他行信用卡",
+    "income": "年收入水準",
+    "keep_alive_session": "申請期間保持登入狀態",
+    "address_stability_ratio": "住址穩定度比率",
+    "email_is_free": "使用免費電子信箱",
+    "bank_branch_count_8w": "8 週往來分行次數",
+}
+
+PLOTLY_FONT = dict(family="Noto Sans TC, Microsoft JhengHei, Inter, sans-serif", size=13, color="#0F172A")
+
+
+def inject_custom_css() -> None:
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+        html, body, [class*="css"] {
+            font-family: "Noto Sans TC", "Microsoft JhengHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #0F172A;
+        }
+        code, pre, .mono {
+            font-family: "JetBrains Mono", Consolas, monospace;
+        }
+        /* Hide default Streamlit dev chrome for clean product look */
+        [data-testid="stAppDeployButton"], #MainMenu, footer {
+            display: none !important;
+        }
+        .block-container {
+            max-width: 1280px;
+            padding-top: 1.2rem;
+            padding-bottom: 2.5rem;
+        }
+        /* Hero Header */
+        .hero-banner {
+            background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
+            color: #F8FAFC;
+            padding: 20px 26px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(20, 184, 166, 0.22);
+            color: #99F6E4;
+            border: 1px solid rgba(153, 246, 228, 0.35);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .hero-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0 0 6px 0;
+            color: #FFFFFF;
+        }
+        .hero-sub {
+            font-size: 0.93rem;
+            color: #CBD5E1;
+            margin: 0;
+            line-height: 1.55;
+        }
+        /* Tabs evenly spread across full width */
+        div[data-testid="stTabs"] [role="tablist"],
+        .stTabs [data-baseweb="tab-list"] {
+            display: flex !important;
+            width: 100% !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+            border-bottom: 2px solid #E2E8F0 !important;
+            padding-bottom: 0 !important;
+        }
+        div[data-testid="stTabs"] [role="tab"],
+        .stTabs button[data-baseweb="tab"],
+        .stTabs [data-baseweb="tab"] {
+            flex: 1 1 0% !important;
+            max-width: none !important;
+            justify-content: center !important;
+            text-align: center !important;
+            height: 46px !important;
+            padding: 0 12px !important;
+            border-radius: 10px 10px 0 0 !important;
+            font-size: 0.96rem !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            background-color: transparent !important;
+            white-space: nowrap !important;
+        }
+        div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+            display: none !important;
+        }
+        div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
+        .stTabs [aria-selected="true"] {
+            background-color: #FFFFFF !important;
+            color: #0F766E !important;
+            border: 1px solid #E2E8F0 !important;
+            border-bottom: 3px solid #0F766E !important;
+        }
+        /* Equal-height KPI cards */
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 15px 18px;
+            min-height: 124px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .kpi-label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.25;
+            margin: 2px 0;
+        }
+        .kpi-sub {
+            display: inline-block;
+            font-size: 0.79rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            width: fit-content;
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+        .kpi-sub-neutral { background: #F1F5F9; color: #475569; }
+        .kpi-sub-teal { background: #CCFBF1; color: #115E59; }
+        .kpi-sub-amber { background: #FEF3C7; color: #92400E; }
+        .kpi-sub-red { background: #FEE2E2; color: #991B1B; }
+        /* Profile Strip */
+        .profile-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 11px 16px;
+            margin: 10px 0 12px 0;
+            align-items: center;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #F1F5F9;
+            color: #1E293B;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.83rem;
+            font-weight: 500;
+        }
+        .chip-teal {
+            background: #CCFBF1;
+            color: #115E59;
+            border-color: #99F6E4;
+        }
+        .chip-amber {
+            background: #FEF3C7;
+            color: #92400E;
+            border-color: #FDE68A;
+        }
+        .callout-rescue {
+            background: linear-gradient(90deg, #ECFDF5 0%, #F0FDFA 100%);
+            border: 1px solid #5EEAD4;
+            border-left: 6px solid #0F766E;
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin: 10px 0 14px 0;
+        }
+        .callout-gain {
+            background: #EFF6FF;
+            border: 1px solid #93C5FD;
+            border-left: 6px solid #1D4ED8;
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin: 10px 0 14px 0;
+        }
+        .decision-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            height: 100%;
+        }
+        .decision-card-f1 {
+            border-top: 4px solid #64748B;
+        }
+        .decision-card-f3 {
+            border-top: 4px solid #0F766E;
+        }
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+        .card-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+        .pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .pill-green { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+        .pill-yellow { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+        .pill-red { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+        .card-meta {
+            font-size: 0.9rem;
+            color: #334155;
+            line-height: 1.65;
+        }
+        .info-panel {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 4px;
+        }
+        .form-section-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #0F766E;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_kpi_card(
+    label: str,
+    value: str,
+    subtext: str,
+    tone: str = "neutral",
+) -> None:
+    """Render a strictly equal-height KPI card without Streamlit's uneven delta arrows."""
+    tone_cls = {
+        "neutral": "kpi-sub-neutral",
+        "teal": "kpi-sub-teal",
+        "amber": "kpi-sub-amber",
+        "red": "kpi-sub-red",
+    }.get(tone, "kpi-sub-neutral")
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-label">{html.escape(label)}</div>
+            <div class="kpi-value">{html.escape(value)}</div>
+            <div class="kpi-sub {tone_cls}">{html.escape(subtext)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+@st.cache_data
+def load_summary() -> dict:
+    with open(SUMMARY_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@st.cache_resource
+def load_engine() -> BAFInferenceEngine | None:
+    if not BAFInferenceEngine.is_available(DEFAULT_BUNDLE_PATH):
+        return None
+    return BAFInferenceEngine(DEFAULT_BUNDLE_PATH)
+
+
+@st.cache_data
+def load_cases() -> pd.DataFrame | None:
+    if not CASES_PATH.is_file():
+        return None
+    return pd.read_csv(CASES_PATH)
+
+
+def show_figure(filename: str, caption: str) -> None:
+    path = FIGURES_DIR / filename
+    if path.is_file():
+        st.image(str(path), caption=caption, width="stretch")
+
+
+def render_onboarding_card() -> None:
+    st.info(
+        "### 📦 尚未偵測到預訓練模型檔 (`artifacts/baf_model_bundle.joblib`)\n"
+        "本系統採用**離線預訓練模型 + 本地即時試算**架構，不依賴外部 API 或金鑰。\n\n"
+        "**3 步驟完成匯出（約 3 分鐘）：**\n"
+        "1. 將專案中的 `colab/export_inference_bundle.ipynb` 上傳至 Google Colab 並執行。\n"
+        "2. 下載產出的 `baf_inference_bundle.zip` 並解壓縮。\n"
+        "3. 將 `baf_model_bundle.joblib` 與 `sample_test_cases.csv` 放入 `artifacts/` 資料夾後重新整理頁面。\n\n"
+        "💡 **提示**：其他分頁已完整載入 200 萬筆實測數據與 10 張實驗圖表，現在即可直接瀏覽！"
+    )
+
+
+def _triage_pill_class(triage: str) -> str:
+    if triage.startswith("紅燈"):
+        return "pill-red"
+    if triage.startswith("黃燈"):
+        return "pill-yellow"
+    return "pill-green"
+
+
+def render_threshold_chart(res: dict, engine: BAFInferenceEngine) -> None:
+    prob = float(res["fraud_prob"])
+    f1_thr = float(res["f1_threshold"])
+    f3_thr = float(res["f3_threshold"])
+    is_senior = bool(res["is_senior"])
+    tau_red_f3 = float(
+        engine.thresholds.get(
+            "triage_red_f3_old" if is_senior else "triage_red_f3_young",
+            max(f3_thr * 1.5, f3_thr + 0.05),
+        )
+    )
+    tau_yel_f3 = float(
+        engine.thresholds.get(
+            "triage_yellow_f3_old" if is_senior else "triage_yellow_f3_young",
+            f3_thr,
+        )
+    )
+
+    x_max = max(prob * 1.25, f1_thr * 1.4, f3_thr * 1.4, tau_red_f3 * 1.15, 0.14)
+    x_max = min(1.0, x_max)
+
+    fig = go.Figure()
+    fig.add_vrect(x0=0.0, x1=min(tau_yel_f3, x_max), fillcolor="#DCFCE7", opacity=0.45, line_width=0)
+    if tau_red_f3 > tau_yel_f3:
+        fig.add_vrect(x0=tau_yel_f3, x1=min(tau_red_f3, x_max), fillcolor="#FEF3C7", opacity=0.55, line_width=0)
+    if x_max > tau_red_f3:
+        fig.add_vrect(x0=tau_red_f3, x1=x_max, fillcolor="#FEE2E2", opacity=0.55, line_width=0)
+
+    fig.add_vline(x=f1_thr, line_dash="dash", line_color="#475569", line_width=2)
+    fig.add_vline(x=f3_thr, line_dash="solid", line_color="#0F766E", line_width=2.5)
+    if tau_red_f3 <= x_max:
+        fig.add_vline(x=tau_red_f3, line_dash="dot", line_color="#DC2626", line_width=1.8)
+
+    # Stagger bottom threshold labels so they NEVER overlap at any zoom level
+    f3_y = -0.14 if abs(f3_thr - f1_thr) < x_max * 0.25 else 0.06
+    fig.add_annotation(
+        x=f1_thr,
+        y=0.06,
+        text=f"傳統門檻 {f1_thr * 100:.2f}%",
+        showarrow=False,
+        xanchor="right" if f1_thr <= f3_thr else "left",
+        xshift=-4 if f1_thr <= f3_thr else 4,
+        font=dict(size=12, color="#334155"),
+    )
+    fig.add_annotation(
+        x=f3_thr,
+        y=f3_y,
+        text=f"本系統公平門檻 {f3_thr * 100:.2f}%",
+        showarrow=False,
+        xanchor="left",
+        xshift=5,
+        font=dict(size=12, color="#0F766E"),
+    )
+    if tau_red_f3 <= x_max:
+        red_y = -0.14 if abs(tau_red_f3 - f3_thr) < x_max * 0.20 and f3_y > 0 else 0.06
+        fig.add_annotation(
+            x=tau_red_f3,
+            y=red_y,
+            text=f"紅燈攔截線 {tau_red_f3 * 100:.2f}%",
+            showarrow=False,
+            xanchor="left" if tau_red_f3 < x_max * 0.85 else "right",
+            xshift=5 if tau_red_f3 < x_max * 0.85 else -5,
+            font=dict(size=12, color="#B91C1C"),
+        )
+
+    fig.add_trace(
+        go.Scatter(
+            x=[prob],
+            y=[0.50],
+            mode="markers",
+            marker=dict(size=16, color="#0F172A", line=dict(color="#FFFFFF", width=2.5)),
+            showlegend=False,
+            hovertemplate=f"預估詐騙風險: {prob * 100:.2f}%<extra></extra>",
+        )
+    )
+    fig.add_annotation(
+        x=prob,
+        y=0.92,
+        text=f"<b>本筆風險 {prob * 100:.2f}%</b>",
+        showarrow=True,
+        arrowhead=2,
+        arrowsize=0.9,
+        arrowwidth=1.6,
+        arrowcolor="#0F172A",
+        ax=0,
+        ay=-18,
+        bgcolor="#0F172A",
+        bordercolor="#0F172A",
+        borderpad=4,
+        font=dict(size=12, color="#FFFFFF", family="JetBrains Mono, Noto Sans TC, sans-serif"),
+    )
+    fig.update_layout(
+        template="plotly_white",
+        height=215,
+        margin=dict(l=16, r=16, t=38, b=28),
+        title=dict(text="這筆申請有多危險？風險機率與審核門檻對照（底色為綠／黃／紅三層決策區）", font=dict(size=14, color="#0F172A")),
+        xaxis=dict(range=[0, x_max], title="系統預估詐騙風險（%）", tickformat=".0%", showgrid=True, gridcolor="#E2E8F0"),
+        yaxis=dict(range=[-0.28, 1.32], visible=False),
+        font=PLOTLY_FONT,
+    )
+    st.plotly_chart(fig, width="stretch")
+
+
+def _format_attr_value(feat: str, val: object) -> str:
+    if val is None or pd.isna(val):
+        return "未填寫"
+    if feat == "housing_status":
+        return f"代碼 {val}"
+    if feat == "device_os":
+        return {"windows": "Windows", "macintosh": "Mac", "linux": "Linux", "x11": "X11", "other": "其他"}.get(str(val), str(val))
+    num = float(val)
+    if feat in ("prev_address_months_count", "current_address_months_count", "bank_months_count"):
+        return "未填寫" if num < 0 else f"{int(round(num))}個月"
+    if feat == "customer_age":
+        return f"{int(round(num))}歲"
+    if feat in ("phone_home_valid", "phone_mobile_valid"):
+        return "有效" if int(round(num)) == 1 else "無效"
+    if feat in ("email_is_free", "has_other_cards"):
+        return "是" if int(round(num)) == 1 else "否"
+    if feat == "income":
+        return f"第{int(round(num * 10))}級"
+    if feat == "name_email_similarity":
+        return f"{int(round(num * 100))}%"
+    if feat == "credit_risk_score":
+        return f"{int(round(num))}分"
+    if feat == "proposed_credit_limit":
+        return f"{int(round(num))}元"
+    return f"{int(round(num))}"
+
+
+def render_attribution_chart(engine: BAFInferenceEngine, query_row: dict, fraud_prob: float) -> None:
+    st.markdown(f"#### 🔍 為什麼這筆風險是 {fraud_prob * 100:.2f}%？關鍵推力與保護因素拆解")
+    st.caption("與一般典型申請人基準相比，各條件讓本筆預估詐騙風險「拉高（紅）」或「降低（綠）」的百分點。")
+    attrs = engine.explain_single(query_row, top_n=8)
+    if not attrs:
+        st.info("本筆申請各項特徵皆接近整體基準值，無顯著單項推升或降低因素。")
+        return
+
+    df_attr = pd.DataFrame(attrs).iloc[::-1]
+    df_attr["y_label"] = df_attr.apply(
+        lambda r: f"{r['label']} ({_format_attr_value(r['feature'], r['raw_value'])})",
+        axis=1,
+    )
+    df_attr["delta_pct"] = df_attr["delta_prob"] * 100.0
+    df_attr["color"] = df_attr["delta_prob"].map(lambda v: "#EF4444" if v > 0 else "#10B981")
+    df_attr["text_lbl"] = df_attr["delta_pct"].map(lambda v: f"{v:+.2f}%")
+
+    fig = go.Figure(
+        go.Bar(
+            x=df_attr["delta_pct"],
+            y=df_attr["y_label"],
+            orientation="h",
+            marker_color=df_attr["color"],
+            text=df_attr["text_lbl"],
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="%{y}：%{x:+.2f}% 風險影響<extra></extra>",
+        )
+    )
+    max_abs = max(0.5, float(df_attr["delta_pct"].abs().max()) * 1.28)
+    fig.add_vline(x=0.0, line_color="#64748B", line_width=1.5)
+    fig.update_layout(
+        template="plotly_white",
+        height=max(240, 34 * len(df_attr) + 75),
+        margin=dict(l=20, r=40, t=20, b=30),
+        xaxis=dict(
+            range=[-max_abs, max_abs],
+            title="← 降低風險（保護因素） ｜ 拉高風險（可疑訊號） → （百分點）",
+            zeroline=False,
+            gridcolor="#E2E8F0",
+        ),
+        yaxis=dict(title=""),
+        font=PLOTLY_FONT,
+        showlegend=False,
+    )
+    st.plotly_chart(fig, width="stretch")
+
+
+def render_live_demo_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None) -> None:
+    if engine is None:
+        render_onboarding_card()
+        return
+
+    if "active_case" not in st.session_state:
+        default_cid = (
+            str(cases_df.iloc[0]["case_id"])
+            if cases_df is not None and not cases_df.empty
+            else "__CUSTOM__"
+        )
+        st.session_state["active_case"] = default_cid
+
+    # Quick-switch scenario buttons
+    st.markdown("##### ⚡ 一鍵切換展示劇本")
+    b1, b2, b3, b4 = st.columns(4, gap="small")
+    quick_scenarios = [
+        (b1, "🛡️ ① 救回誤殺長輩", "CASE_01_SENIOR_RESCUED"),
+        (b2, "🚨 ② 攔截真實詐騙", "CASE_02_FRAUD_RED_ALERT"),
+        (b3, "⚠️ ③ 灰區簡訊覆核", "CASE_03_GRAY_ZONE_OTP"),
+        (b4, "🎛️ ④ 自由模擬輸入", "__CUSTOM__"),
+    ]
+    for col_btn, btn_label, cid in quick_scenarios:
+        is_active = st.session_state["active_case"] == cid
+        if col_btn.button(
+            btn_label,
+            type="primary" if is_active else "secondary",
+            width="stretch",
+            key=f"quick_btn_{cid}",
+        ):
+            st.session_state["active_case"] = cid
+            st.rerun()
+
+    base_row = dict(engine.default_record)
+    selected_meta = None
+    case_key = "custom"
+    is_custom_mode = st.session_state["active_case"] == "__CUSTOM__"
+
+    col_sel, col_info = st.columns([2.2, 2.8], vertical_alignment="center")
+    with col_sel:
+        if cases_df is not None and not cases_df.empty:
+            options: list[tuple[str, str]] = [
+                (f"📌 {row['case_id']}｜{row['case_title']}", str(row["case_id"]))
+                for _, row in cases_df.iterrows()
+            ]
+            options.append(("🎛️ 自由模擬（手動輸入申請人條件）", "__CUSTOM__"))
+            labels = [o[0] for o in options]
+            cids = [o[1] for o in options]
+            cur_idx = cids.index(st.session_state["active_case"]) if st.session_state["active_case"] in cids else 0
+            chosen_label = st.selectbox(
+                "或切換其他上線實測範例（共 6 筆）",
+                labels,
+                index=cur_idx,
+                help="這 6 筆都是從最新月份抽出的真實新案件，AI 訓練時完全沒看過，用來檢驗上線後的真實表現。",
+            )
+            chosen_cid = cids[labels.index(chosen_label)]
+            if chosen_cid != st.session_state["active_case"]:
+                st.session_state["active_case"] = chosen_cid
+                st.rerun()
+
+            if chosen_cid != "__CUSTOM__":
+                match_df = cases_df[cases_df["case_id"].astype(str) == chosen_cid]
+                if not match_df.empty:
+                    selected_meta = match_df.iloc[0].to_dict()
+                    case_key = chosen_cid
+                    is_custom_mode = False
+                    for col in engine.raw_input_columns:
+                        if col in selected_meta and pd.notna(selected_meta[col]):
+                            base_row[col] = selected_meta[col]
+        else:
+            st.caption("目前使用訓練集代表中位數作為預設申請人條件。")
+
+    with col_info:
+        if selected_meta is not None:
+            st.markdown(
+                f"""
+                <div class="info-panel" style="margin-top:0;">
+                    <div style="font-size:0.82rem; color:#0F766E; font-weight:700;">案例情境說明</div>
+                    <div style="font-size:0.9rem; color:#1E293B; margin-top:3px;">{html.escape(str(selected_meta.get('scenario_description', '')))}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                """
+                <div class="info-panel" style="margin-top:0;">
+                    <div style="font-size:0.82rem; color:#0F766E; font-weight:700;">自由模擬模式</div>
+                    <div style="font-size:0.9rem; color:#1E293B; margin-top:3px;">調整下方申請人條件（年齡、收入、居住情況、未填寫欄位等），系統會即時試算風險與三層分流結果。</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    with st.expander("🎛️ 調整申請人條件（白話欄位設定與缺漏值模擬）", expanded=is_custom_mode):
+        c1, c2, c3 = st.columns(3, gap="large")
+        with c1:
+            st.markdown('<div class="form-section-title">👤 基本資料與聯絡方式</div>', unsafe_allow_html=True)
+            customer_age = st.slider(
+                "申請人年齡（歲）",
+                min_value=10,
+                max_value=90,
+                value=int(min(90, max(10, round(float(base_row.get("customer_age", 30)))))),
+                step=1,
+                key=f"age_{case_key}",
+                help="系統以 50 歲為公平性保護切點：50 歲以上會套用專屬校準門檻，避免被傳統單一門檻誤殺。",
+            )
+            income_level = st.slider(
+                "年收入水準（1 最低 ～ 9 最高）",
+                min_value=1,
+                max_value=9,
+                value=int(min(9, max(1, round(float(base_row.get("income", 0.6)) * 10)))),
+                step=1,
+                key=f"income_{case_key}",
+                help="將所有申請人年收入由低到高分為 1～9 級，例如第 8 級代表高於約 80% 的申請人。",
+            )
+            income = income_level / 10.0
+
+            nes_pct = st.slider(
+                "姓名與電子信箱相符度（%）",
+                min_value=0,
+                max_value=100,
+                value=int(min(100, max(0, round(float(base_row.get("name_email_similarity", 0.5)) * 100)))),
+                step=5,
+                key=f"nes_{case_key}",
+                help="申請人真實姓名與電子信箱帳號的相似程度。低於 25% 常見於免洗信箱或異常申請。",
+            )
+            name_email_similarity = nes_pct / 100.0
+
+            phone_home_valid = st.selectbox(
+                "室內電話是否有效",
+                [1, 0],
+                index=0 if int(float(base_row.get("phone_home_valid", 1))) == 1 else 1,
+                format_func=lambda v: "✅ 有效市話" if v == 1 else "❌ 無效／未提供市話",
+                key=f"phome_{case_key}",
+                help="能否撥通或核驗申請人的家用市話，是重要的身分真實性訊號。",
+            )
+            phone_mobile_valid = st.selectbox(
+                "手機號碼是否有效",
+                [1, 0],
+                index=0 if int(float(base_row.get("phone_mobile_valid", 1))) == 1 else 1,
+                format_func=lambda v: "✅ 有效手機" if v == 1 else "❌ 無效手機",
+                key=f"pmob_{case_key}",
+            )
+            email_is_free = st.selectbox(
+                "電子信箱類型",
+                [0, 1],
+                index=0 if int(float(base_row.get("email_is_free", 0))) == 0 else 1,
+                format_func=lambda v: "🏢 公司或付費信箱" if v == 0 else "🆓 免費網路信箱（如 Gmail 等）",
+                key=f"efree_{case_key}",
+            )
+
+        with c2:
+            st.markdown('<div class="form-section-title">💳 信用紀錄、額度與申辦行為</div>', unsafe_allow_html=True)
+            credit_risk_score = st.slider(
+                "內部信用風險分數（越高越危險）",
+                min_value=-200,
+                max_value=400,
+                value=int(min(400, max(-200, round(float(base_row.get("credit_risk_score", 130)))))),
+                step=5,
+                key=f"crs_{case_key}",
+                help="約 -170 分代表信用極佳，300 分以上代表風險極高；負分屬於正常區間，代表低風險。",
+            )
+            proposed_credit_limit = st.number_input(
+                "希望申請的信用額度（元）",
+                min_value=100.0,
+                max_value=5000.0,
+                value=float(min(5000.0, max(100.0, float(base_row.get("proposed_credit_limit", 200.0))))),
+                step=100.0,
+                key=f"limit_{case_key}",
+                help="開戶時同時申請的授信額度；系統會自動換算「申請額度與年收入的倍數比例」。",
+            )
+            has_other_cards = st.selectbox(
+                "是否已持有其他銀行信用卡",
+                [1, 0],
+                index=0 if int(float(base_row.get("has_other_cards", 1))) == 1 else 1,
+                format_func=lambda v: "💳 已持有他行信用卡" if v == 1 else "⬜ 尚未持有他行信用卡",
+                key=f"cards_{case_key}",
+            )
+            velocity_6h = st.number_input(
+                "近 6 小時全站申辦繁忙度",
+                min_value=-500.0,
+                max_value=25000.0,
+                value=float(min(25000.0, max(-500.0, round(float(base_row.get("velocity_6h", 4000.0)), 1)))),
+                step=200.0,
+                key=f"vel6_{case_key}",
+                help="反映過去 6 小時全平台湧入開戶的密集程度，短時間異常飆高常與批次人頭申請有關。",
+            )
+            os_options = ["windows", "macintosh", "linux", "x11", "other"]
+            cur_os = str(base_row.get("device_os", "windows"))
+            if cur_os not in os_options:
+                os_options.insert(0, cur_os)
+            device_os = st.selectbox(
+                "申辦使用的裝置",
+                os_options,
+                index=os_options.index(cur_os),
+                format_func=lambda v: DEVICE_OS_LABELS.get(v, v),
+                key=f"os_{case_key}",
+            )
+
+        with c3:
+            st.markdown('<div class="form-section-title">🏠 居住穩定度與未填寫欄位模擬</div>', unsafe_allow_html=True)
+            housing_options = ["BA", "BB", "BC", "BD", "BE", "BF", "BG"]
+            cur_housing = str(base_row.get("housing_status", "BC"))
+            if cur_housing not in housing_options:
+                housing_options.insert(0, cur_housing)
+            housing_status = st.selectbox(
+                "目前居住情況（自有／租屋／與家人同住等）",
+                housing_options,
+                index=housing_options.index(cur_housing),
+                format_func=lambda v: HOUSING_LABELS.get(v, v),
+                key=f"house_{case_key}",
+                help="代表申請人的居住穩定度與身分；下方備註說明公開資料集對應代碼 BA～BG。",
+            )
+            st.caption("💡 備註：原 NeurIPS BAF 資料集為保護隱私將 7 種居住身分編碼為 BA～BG，以上名稱為方便體驗之情境對照，模型底層仍以原始代碼推論。")
+            current_address_months_count = st.number_input(
+                "現居地址已住滿幾個月",
+                min_value=0.0,
+                max_value=500.0,
+                value=float(min(500.0, max(0.0, float(base_row.get("current_address_months_count", 52.0))))),
+                step=1.0,
+                key=f"curraddr_{case_key}",
+                help="在目前住址居住的時間越長，通常代表生活與聯絡軌跡越穩定。",
+            )
+
+            raw_prev = float(base_row.get("prev_address_months_count", -1.0))
+            prev_missing = st.checkbox(
+                "前一個住址「未填寫」",
+                value=(raw_prev == -1.0),
+                key=f"prevmis_{case_key}",
+                help="原始資料中約 71.3% 的申請人未填寫前一住址（以 -1 紀錄）；勾選時系統會自動偵測並修補，避免統計扭曲。",
+            )
+            prev_num = st.number_input(
+                "前一個住址住了幾個月",
+                min_value=0.0,
+                max_value=450.0,
+                value=24.0 if raw_prev < 0 else float(min(450.0, raw_prev)),
+                step=1.0,
+                disabled=prev_missing,
+                key=f"prevnum_{case_key}",
+            )
+            prev_address_months_count = -1.0 if prev_missing else prev_num
+
+            raw_bank = float(base_row.get("bank_months_count", -1.0))
+            bank_missing = st.checkbox(
+                "原銀行往來年資「未填寫」",
+                value=(raw_bank == -1.0),
+                key=f"bankmis_{case_key}",
+                help="申請人未提供既往銀行往來月數（原始紀錄為 -1）時，系統會自動標記為缺漏並以標準值補齊。",
+            )
+            bank_num = st.number_input(
+                "原銀行往來月數（月）",
+                min_value=0.0,
+                max_value=400.0,
+                value=14.0 if raw_bank < 0 else float(min(400.0, raw_bank)),
+                step=1.0,
+                disabled=bank_missing,
+                key=f"banknum_{case_key}",
+            )
+            bank_months_count = -1.0 if bank_missing else bank_num
+
+            raw_bal = float(base_row.get("intended_balcon_amount", -1.0))
+            bal_missing = st.checkbox(
+                "預計首次存入金額「未填寫」",
+                value=(raw_bal < 0.0),
+                key=f"balmis_{case_key}",
+                help="原始資料約 74.3% 未填寫開戶轉入金額（以負值紀錄）；勾選即可測試系統如何自動防呆修補。",
+            )
+            bal_num = st.number_input(
+                "預計首次存入金額指標",
+                min_value=0.0,
+                max_value=150.0,
+                value=32.0 if raw_bal < 0 else float(min(150.0, raw_bal)),
+                step=1.0,
+                disabled=bal_missing,
+                key=f"balnum_{case_key}",
+            )
+            intended_balcon_amount = -1.0 if bal_missing else bal_num
+
+        with st.expander("📖 常見欄位與名詞說明", expanded=False):
+            glossary = pd.DataFrame(
+                [
+                    {"名詞／欄位": "目前居住情況（對照代碼 BA～BG）", "白話解釋": "代表申請人的居住型態（如自有住宅、房貸自住、租屋、同住等）；因保護隱私在原始資料集編碼為 BA～BG。"},
+                    {"名詞／欄位": "「未填寫」欄位的自動修補", "白話解釋": "銀行表單未填的欄位常被系統記為 -1 或負數，若直接計算會嚴重拉低平均值；本系統會先辨識再安全補齊。"},
+                    {"名詞／欄位": "信用風險分數的負值", "白話解釋": "本資料集分數範圍約 -170～389，負分代表信用狀況良好，屬於正常數值，不會被誤當成缺漏。"},
+                    {"名詞／欄位": "模擬上線新案件（不背考古題實測）", "白話解釋": "我們把連續 8 個月的銀行開戶資料按時間切開：用前 6 個月教 AI 學習、第 7 個月微調公平標準，最後拿最新一個月的新案件來考試，確保 AI 不是死背考古題，而是真的能應付未來的新申請人。"},
+                    {"名詞／欄位": "傳統門檻 vs. 公平門檻", "白話解釋": "傳統只設單一標準容易誤擋 50 歲以上正常長輩；本系統依年齡層校準門檻，大幅降低無辜誤殺。"},
+                ]
+            )
+            st.dataframe(glossary, width="stretch", hide_index=True)
+
+    orig_income_lvl = int(min(9, max(1, round(float(base_row.get("income", 0.6)) * 10))))
+    orig_nes_pct = int(min(100, max(0, round(float(base_row.get("name_email_similarity", 0.5)) * 100))))
+    orig_vel6 = float(min(25000.0, max(-500.0, round(float(base_row.get("velocity_6h", 4000.0)), 1))))
+
+    query_row = dict(base_row)
+    query_row.update(
+        {
+            "customer_age": customer_age,
+            "income": base_row.get("income", income) if income_level == orig_income_lvl and not is_custom_mode else income,
+            "credit_risk_score": credit_risk_score,
+            "proposed_credit_limit": proposed_credit_limit,
+            "name_email_similarity": (
+                base_row.get("name_email_similarity", name_email_similarity)
+                if nes_pct == orig_nes_pct and not is_custom_mode
+                else name_email_similarity
+            ),
+            "velocity_6h": base_row.get("velocity_6h", velocity_6h) if velocity_6h == orig_vel6 and not is_custom_mode else velocity_6h,
+            "phone_home_valid": phone_home_valid,
+            "phone_mobile_valid": phone_mobile_valid,
+            "email_is_free": email_is_free,
+            "has_other_cards": has_other_cards,
+            "prev_address_months_count": (
+                base_row.get("prev_address_months_count", -1.0)
+                if prev_missing and raw_prev == -1.0 and not is_custom_mode
+                else prev_address_months_count
+            ),
+            "current_address_months_count": current_address_months_count,
+            "bank_months_count": (
+                base_row.get("bank_months_count", -1.0)
+                if bank_missing and raw_bank == -1.0 and not is_custom_mode
+                else bank_months_count
+            ),
+            "intended_balcon_amount": (
+                base_row.get("intended_balcon_amount", -1.0)
+                if bal_missing and raw_bal < 0.0 and not is_custom_mode
+                else intended_balcon_amount
+            ),
+            "housing_status": housing_status,
+            "device_os": device_os,
+        }
+    )
+
+    res = engine.predict_single(query_row)
+
+    missing_cnt = len(res["hidden_missing_detected"])
+    age_chip_cls = "chip chip-amber" if res["is_senior"] else "chip chip-teal"
+    age_tag = "50 歲以上・高齡保護組" if res["is_senior"] else "50 歲以下・一般年齡組"
+    st.markdown(
+        f"""
+        <div class="profile-strip">
+            <span style="font-weight:700; font-size:0.86rem; color:#475569;">📋 申請人摘要：</span>
+            <span class="{age_chip_cls}">🎂 {customer_age} 歲（{age_tag}）</span>
+            <span class="chip">💰 收入第 {income_level} 級</span>
+            <span class="chip">💳 信用分 {credit_risk_score} / 申請額度 {int(proposed_credit_limit)}</span>
+            <span class="chip">🏠 居住分類 {html.escape(housing_status)}・現居 {int(current_address_months_count)} 個月</span>
+            <span class="chip">📧 姓名信箱相符 {nes_pct}%</span>
+            <span class="chip">🧹 自動補齊未填欄位：{missing_cnt} 項</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if res["fairness_rescued"]:
+        st.markdown(
+            f"""
+            <div class="callout-rescue">
+                <div style="font-size:1.05rem; font-weight:700; color:#0F766E;">
+                    🛡️ 公平審核平反成功：打詐不誤殺！
+                </div>
+                <div style="font-size:0.93rem; color:#134E4A; margin-top:4px; line-height:1.55;">
+                    此申請人屬於 <b>{age_tag}</b>（系統預估風險 <code class="mono">{res['fraud_prob'] * 100:.2f}%</code>）：
+                    在傳統單一審核線 <b>(<code class="mono">{res['f1_threshold'] * 100:.2f}%</code>)</b> 下會被<b>誤判攔截</b>；
+                    經本系統公平門檻校正 <b>(<code class="mono">{res['f3_threshold'] * 100:.2f}%</code>)</b> 後改判為 <b>{html.escape(res['f3_triage'])}</b>，成功避免誤擋正常長輩！
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    elif (not res["f1_flagged"]) and res["f3_flagged"]:
+        st.markdown(
+            f"""
+            <div class="callout-gain">
+                <div style="font-size:1.02rem; font-weight:700; color:#1D4ED8;">
+                    🎯 分群公平門檻同步補捉潛在風險！
+                </div>
+                <div style="font-size:0.92rem; color:#1E3A8A; margin-top:4px; line-height:1.55;">
+                    此申請人屬於 <b>{age_tag}</b>（系統預估風險 <code class="mono">{res['fraud_prob'] * 100:.2f}%</code>）：
+                    傳統單一門檻 <b>(<code class="mono">{res['f1_threshold'] * 100:.2f}%</code>)</b> 會漏網放行；依本年齡層校正後（門檻 <code class="mono">{res['f3_threshold'] * 100:.2f}%</code>）改判為 <b>{html.escape(res['f3_triage'])}</b>。
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    k1, k2, k3, k4 = st.columns(4, gap="medium")
+    with k1:
+        prob_pct = res["fraud_prob"] * 100
+        prob_tone = "red" if res["f3_triage"].startswith("紅燈") else ("amber" if res["f3_triage"].startswith("黃燈") else "teal")
+        render_kpi_card("預估詐騙風險", f"{prob_pct:.2f}%", f"風險分數 {res['fraud_prob']:.4f}", tone=prob_tone)
+    with k2:
+        render_kpi_card(
+            "申請人年齡層",
+            "50 歲以上" if res["is_senior"] else "50 歲以下",
+            "高齡公平保護族群" if res["is_senior"] else "一般年齡族群",
+            tone="amber" if res["is_senior"] else "teal",
+        )
+    with k3:
+        render_kpi_card(
+            "行為異常偏離度",
+            f"{res['km_dist_raw']:.2f}",
+            f"正常行為距離・第 {res['km_cluster_id']} 群",
+            tone="neutral",
+        )
+    with k4:
+        if selected_meta is not None and "true_fraud_bool" in selected_meta:
+            is_true_fraud = int(selected_meta["true_fraud_bool"]) == 1
+            render_kpi_card(
+                "實測資料真實標籤",
+                "🚨 真實詐騙" if is_true_fraud else "✅ 正常開戶",
+                "上線實測新案件（未參與訓練）",
+                tone="red" if is_true_fraud else "teal",
+            )
+        else:
+            render_kpi_card(
+                "缺漏欄位自動修補",
+                f"{missing_cnt} 項",
+                "已偵測未填寫資料並補齊" if missing_cnt > 0 else "所有欄位皆已填寫",
+                tone="neutral",
+            )
+
+    render_threshold_chart(res, engine)
+
+    col_f1, col_f3 = st.columns(2, gap="medium")
+    with col_f1:
+        f1_status = "🚨 警示攔截／需覆核" if res["f1_flagged"] else "✅ 通過放行"
+        f1_pill = _triage_pill_class(res["f1_triage"])
+        st.markdown(
+            f"""
+            <div class="decision-card decision-card-f1">
+                <div class="card-header-row">
+                    <span class="card-title">⚖️ 傳統審核標準（F1）</span>
+                    <span class="pill {f1_pill}">{html.escape(res['f1_triage'])}</span>
+                </div>
+                <div class="card-meta">
+                    <div><b>審核結論：</b>{f1_status}</div>
+                    <div><b>套用門檻：</b>全齡共用 <code class="mono">{res['f1_threshold'] * 100:.2f}%</code></div>
+                    <div style="color:#64748B; font-size:0.84rem; margin-top:6px;">
+                        缺點：所有年齡共用同一門檻，導致 50 歲以上正常長輩誤擋率高達 10.81%。
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with col_f3:
+        f3_status = "🚨 警示攔截／需覆核" if res["f3_flagged"] else "✅ 通過放行"
+        f3_pill = _triage_pill_class(res["f3_triage"])
+        st.markdown(
+            f"""
+            <div class="decision-card decision-card-f3">
+                <div class="card-header-row">
+                    <span class="card-title">🛡️ 本系統公平審核（F3）</span>
+                    <span class="pill {f3_pill}">{html.escape(res['f3_triage'])}</span>
+                </div>
+                <div class="card-meta">
+                    <div><b>審核結論：</b>{f3_status}</div>
+                    <div><b>套用門檻：</b>依年齡校正 <code class="mono">{res['f3_threshold'] * 100:.2f}%</code></div>
+                    <div style="color:#0F766E; font-size:0.84rem; margin-top:6px;">
+                        優勢：分群校正門檻後，在維持抓詐能力下將高齡誤擋率降至 4.82%，公平指數達 0.9681。
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+    render_attribution_chart(engine, query_row, res["fraud_prob"])
+
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+    d1, d2 = st.columns(2, gap="medium")
+    with d1:
+        st.markdown("#### 🧹 缺漏資料自動修補紀錄")
+        if res["hidden_missing_detected"]:
+            readable_missing = [HIDDEN_MISSING_COL_NAMES.get(c, c) for c in res["hidden_missing_detected"]]
+            st.success("系統已自動辨識未填寫欄位並安全補齊，避免誤判：\n- " + "\n- ".join(readable_missing))
+        else:
+            st.info("本筆申請所有關鍵欄位皆有實際數值，無需額外補齊。")
+    with d2:
+        st.markdown("#### 📜 高風險特徵組合（白箱判定原因）")
+        if res["triggered_rules"]:
+            rule_df = pd.DataFrame(res["triggered_rules"])[["antecedent_str", "lift", "confidence", "support"]]
+            rule_df["lift"] = rule_df["lift"].map(lambda v: f"{v:.2f} 倍")
+            rule_df["confidence"] = rule_df["confidence"].map(lambda v: f"{v * 100:.2f}%")
+            rule_df["support"] = rule_df["support"].map(lambda v: f"{v * 100:.2f}%")
+            rule_df.columns = ["觸發的高風險行為組合", "風險倍率 (Lift)", "命中率", "出現比例"]
+            st.dataframe(rule_df, width="stretch", hide_index=True)
+        else:
+            st.info("本筆申請未觸發常見的高風險詐騙行為組合（可參考上方單筆特徵影響力圖了解分數來源）。")
+
+
+def render_batch_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None) -> None:
+    st.subheader("📂 銀行批次申請案風險分流模擬")
+    if engine is None:
+        render_onboarding_card()
+        return
+
+    c_src, c_up = st.columns([1.4, 2.6], gap="medium", vertical_alignment="center")
+    with c_src:
+        use_builtin = st.radio(
+            "選擇批次資料來源",
+            ["使用內建 6 筆上線實測範例案", "自行上傳 BAF 格式 CSV 檔案"],
+            index=0,
+        )
+    with c_up:
+        uploaded = st.file_uploader(
+            "上傳開戶申請批次 CSV（UTF-8）",
+            type=["csv"],
+            disabled=(use_builtin == "使用內建 6 筆上線實測範例案"),
+            help="需包含 BAF 原始開戶欄位；缺少的欄位將自動帶入訓練集基準值。",
+        )
+
+    batch_df: pd.DataFrame | None = None
+    if use_builtin == "使用內建 6 筆上線實測範例案":
+        if cases_df is not None and not cases_df.empty:
+            batch_df = cases_df.copy()
+        else:
+            st.warning("找不到 `artifacts/sample_test_cases.csv`，請改用上傳 CSV。")
+            return
+    else:
+        if uploaded is None:
+            st.info("請選擇一個 CSV 檔案進行批次風險分流與公平性統計。")
+            return
+        batch_df = pd.read_csv(uploaded)
+
+    if batch_df is None or batch_df.empty:
+        st.warning("檔案為空，請確認內容後重試。")
+        return
+
+    preds = engine.predict_batch(batch_df)
+    total_n = len(preds)
+    green_f3 = sum(1 for p in preds if p["f3_triage"].startswith("綠燈"))
+    yellow_f3 = sum(1 for p in preds if p["f3_triage"].startswith("黃燈"))
+    red_f3 = sum(1 for p in preds if p["f3_triage"].startswith("紅燈"))
+    rescued_n = sum(1 for p in preds if p["fairness_rescued"])
+
+    k1, k2, k3, k4 = st.columns(4, gap="medium")
+    with k1:
+        render_kpi_card("審核總筆數", f"{total_n} 筆", "已完成全自動分流", tone="neutral")
+    with k2:
+        render_kpi_card("綠燈自動通過（F3）", f"{green_f3} 筆", f"佔整體 {green_f3 / total_n:.1%}", tone="teal")
+    with k3:
+        render_kpi_card("黃燈覆核／紅燈攔截", f"{yellow_f3} / {red_f3} 筆", "需驗證或即時阻斷", tone="amber")
+    with k4:
+        render_kpi_card("🛡️ F3 平反高齡誤擋", f"{rescued_n} 筆", "傳統誤殺→公平放行", tone="teal")
+
+    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+
+    # F1 vs F3 triage distribution chart
+    triage_levels = ["綠燈-自動通過", "黃燈-OTP/KYC覆核", "紅燈-即時攔截"]
+    chart_rows = []
+    for lvl in triage_levels:
+        chart_rows.append({"分流層級": lvl, "策略": "傳統單一門檻 (F1)", "筆數": sum(1 for p in preds if p["f1_triage"] == lvl)})
+        chart_rows.append({"分流層級": lvl, "策略": "本系統公平校準 (F3)", "筆數": sum(1 for p in preds if p["f3_triage"] == lvl)})
+    fig_b = px.bar(
+        pd.DataFrame(chart_rows),
+        x="分流層級",
+        y="筆數",
+        color="策略",
+        barmode="group",
+        text_auto=True,
+        title="傳統門檻 (F1) vs. 公平校準 (F3) 批次分流筆數對比",
+        color_discrete_map={"傳統單一門檻 (F1)": "#94A3B8", "本系統公平校準 (F3)": "#0F766E"},
+        template="plotly_white",
+    )
+    fig_b.update_layout(font=PLOTLY_FONT, height=300, margin=dict(l=20, r=20, t=50, b=30))
+    st.plotly_chart(fig_b, width="stretch")
+
+    out_rows = []
+    for i, pred in enumerate(preds):
+        raw = batch_df.iloc[i]
+        out_rows.append(
+            {
+                "編號": raw.get("case_id", f"ROW_{i+1:03d}"),
+                "年齡": int(float(raw.get("customer_age", 0))),
+                "居住分類": str(raw.get("housing_status", "")),
+                "風險機率": round(pred["fraud_prob"], 4),
+                "傳統分流 (F1)": pred["f1_triage"],
+                "公平分流 (F3)": pred["f3_triage"],
+                "高齡平反": "🛡️ 是" if pred["fairness_rescued"] else "—",
+                "補齊缺漏數": len(pred["hidden_missing_detected"]),
+                "命中規則數": len(pred["triggered_rules"]),
+            }
+        )
+    out_df = pd.DataFrame(out_rows)
+    st.dataframe(out_df, width="stretch", hide_index=True)
+
+    csv_bytes = out_df.to_csv(index=False).encode("utf-8-sig")
+    st.download_button(
+        label="⬇️ 匯出批次審核結果 CSV",
+        data=csv_bytes,
+        file_name="baf_batch_audit_result.csv",
+        mime="text/csv",
+    )
+
+
+def render_fairness_tab(summary: dict) -> None:
+    st.subheader("⚖️ 公平性檢測：為什麼不能只「刪除年齡欄位」就以為公平？")
+    base_f = summary["stage4_fairness_base"]
+    var2_f = summary["stage4_fairness_variant_ii"]
+
+    k1, k2, k3, k4 = st.columns(4, gap="medium")
+    with k1:
+        render_kpi_card(
+            "正常分布：高齡正常戶誤擋率",
+            f"{base_f['F3']['fpr_old']:.2%}",
+            f"由 {base_f['F1']['fpr_old']:.2%} 降至 {base_f['F3']['fpr_old']:.2%}（降幅 55%）",
+            tone="teal",
+        )
+    with k2:
+        render_kpi_card(
+            "正常分布：族群公平指數",
+            f"{base_f['F3']['predictive_equality_ratio']:.4f}",
+            f"由 {base_f['F1']['predictive_equality_ratio']:.4f} 躍升（滿分 1.0）",
+            tone="teal",
+        )
+    with k3:
+        render_kpi_card(
+            "極端偏見測試：高齡誤擋率",
+            f"{var2_f['F3']['fpr_old']:.2%}",
+            f"由 {var2_f['F1']['fpr_old']:.2%} 降至 {var2_f['F3']['fpr_old']:.2%}",
+            tone="teal",
+        )
+    with k4:
+        render_kpi_card(
+            "極端偏見測試：公平指數",
+            f"{var2_f['F3']['predictive_equality_ratio']:.4f}",
+            f"由 {var2_f['F1']['predictive_equality_ratio']:.4f} 躍升（滿分 1.0）",
+            tone="teal",
+        )
+
+    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+    c_left, c_right = st.columns(2, gap="medium")
+    with c_left:
+        rows = []
+        for ds_name, fobj in [("正常分布環境 (Base)", base_f), ("極端偏見環境 (Variant II)", var2_f)]:
+            for key, label in [("F1", "傳統單一門檻"), ("F2", "只刪除年齡"), ("F3", "本系統公平校準")]:
+                rows.append({"環境": ds_name, "審核策略": label, "年齡組": "50 歲以下", "誤擋率 (%)": fobj[key]["fpr_young"] * 100})
+                rows.append({"環境": ds_name, "審核策略": label, "年齡組": "50 歲以上", "誤擋率 (%)": fobj[key]["fpr_old"] * 100})
+        df_fpr = pd.DataFrame(rows)
+        fig = px.bar(
+            df_fpr,
+            x="審核策略",
+            y="誤擋率 (%)",
+            color="年齡組",
+            barmode="group",
+            facet_col="環境",
+            title="正常申請人誤擋率 (%) 對比（虛線為銀行目標上限 5%）",
+            color_discrete_map={"50 歲以下": "#3B82F6", "50 歲以上": "#EF4444"},
+            template="plotly_white",
+        )
+        fig.add_hline(y=5.0, line_dash="dash", line_color="#0F172A")
+        fig.update_layout(font=PLOTLY_FONT, margin=dict(l=20, r=20, t=55, b=30))
+        st.plotly_chart(fig, width="stretch")
+
+    with c_right:
+        proxy_df = pd.DataFrame(base_f["proxy_top6"]).copy()
+        proxy_df["feature_zh"] = proxy_df["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
+        proxy_df = proxy_df.sort_values("corr_with_age50", key=abs, ascending=True)
+        fig_p = px.bar(
+            proxy_df,
+            x="corr_with_age50",
+            y="feature_zh",
+            orientation="h",
+            title="間接洩漏年齡的代理特徵 Top 6（刪除年齡仍猜得到年齡）",
+            labels={"corr_with_age50": "與「50 歲以上」的關聯強度", "feature_zh": "白話特徵名稱"},
+            color="corr_with_age50",
+            color_continuous_scale="RdBu_r",
+            template="plotly_white",
+        )
+        fig_p.update_layout(font=PLOTLY_FONT, margin=dict(l=20, r=20, t=55, b=30))
+        st.plotly_chart(fig_p, width="stretch")
+
+    with st.expander("查看原始高解析度公平性審計圖表 (Plot 09 & Plot 10)"):
+        p1, p2 = st.columns(2)
+        with p1:
+            show_figure("09_fairness_audit_base.png", "Plot 09: 正常分布環境公平性審計結果")
+        with p2:
+            show_figure("10_variant2_stress_test.png", "Plot 10: 極端偏見環境壓力測試")
+
+
+def render_architecture_tab(summary: dict) -> None:
+    st.subheader("📊 系統運作原理與 200 萬筆實測對照基準")
+    sub1, sub2, sub3 = st.tabs(["1. 資料防呆清洗與防洩漏", "2. 五大模型實測與三層分流", "3. 關鍵風險指標與行為規則"])
+
+    with sub1:
+        st.markdown("#### 1. 未修補「未填寫欄位 (-1 / 負值)」前的統計失真幅度")
+        contam_df = pd.DataFrame(summary["stage0_contamination"]).copy()
+        contam_df["column"] = contam_df["column"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
+        contam_df.columns = ["欄位名稱", "未填寫比例", "修正前平均", "修正後真實平均", "修正前中位數", "修正後中位數", "平均數失真 (%)"]
+        st.dataframe(contam_df.round(4), width="stretch", hide_index=True)
+
+        st.markdown("#### 2. 對照實驗：未防呆 vs. 時間洩漏 vs. 嚴格防洩漏時序管線")
+        abl1_df = pd.DataFrame(summary["ablation1_contamination_leakage"]).rename(
+            columns={
+                "roc_auc": "ROC-AUC",
+                "pr_auc": "PR-AUC",
+                "recall_at_5fpr": "5%誤擋下抓詐率",
+                "actual_fpr": "實測誤擋率",
+                "precision": "精確率",
+                "f1": "F1分數",
+                "accuracy": "準確率",
+                "threshold": "決策門檻",
+            }
+        )
+        st.dataframe(abl1_df.round(4), width="stretch", hide_index=True)
+
+        with st.expander("查看原始分析圖表 (Plot 01 - 03)"):
+            show_figure("01_eda_contamination_and_drift.png", "Plot 01: 隱性缺值污染與各月份趨勢")
+            show_figure("02_correlation_heatmap.png", "Plot 02: 特徵關聯性熱圖")
+            show_figure("03_contamination_leakage_ablation.png", "Plot 03: 資料防呆與防洩漏消融對比")
+
+    with sub2:
+        st.markdown("#### 1. 五種 AI 模型盲測表現比較（在誤擋率 ≤ 5% 條件下的詐騙攔獲率）")
+        m_df = pd.DataFrame(summary["stage2_models_m7_test"]).drop(columns=["cm"], errors="ignore")
+        fig_m = px.bar(
+            m_df.sort_values("recall_at_5fpr", ascending=True),
+            x="recall_at_5fpr",
+            y="model",
+            orientation="h",
+            text_auto=".4f",
+            title="模擬上線新案件的詐騙攔獲率比較（HistGBM 表現最佳）",
+            labels={"recall_at_5fpr": "5% 誤擋率下詐騙攔獲率", "model": "模型", "roc_auc": "ROC-AUC"},
+            color="roc_auc",
+            color_continuous_scale="Teal",
+            template="plotly_white",
+        )
+        fig_m.update_layout(font=PLOTLY_FONT, margin=dict(l=20, r=20, t=50, b=30))
+        st.plotly_chart(fig_m, width="stretch")
+        m_df_disp = m_df.rename(
+            columns={
+                "model": "模型",
+                "roc_auc": "ROC-AUC",
+                "pr_auc": "PR-AUC",
+                "recall_at_5fpr": "5%誤擋下抓詐率",
+                "actual_test_fpr": "實測誤擋率",
+                "precision": "精確率",
+                "f1": "F1分數",
+                "accuracy": "準確率",
+                "threshold": "決策門檻",
+                "train_sec": "訓練秒數",
+            }
+        )
+        st.dataframe(m_df_disp.round(4), width="stretch", hide_index=True)
+
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("#### 2. 特徵組合逐步比較實驗")
+            abl2_df = pd.DataFrame(summary["ablation2_chaining"]).drop(columns=["cm"], errors="ignore").rename(
+                columns={
+                    "model": "特徵階段",
+                    "roc_auc": "ROC-AUC",
+                    "pr_auc": "PR-AUC",
+                    "recall_at_5fpr": "5%誤擋下抓詐率",
+                    "actual_test_fpr": "實測誤擋率",
+                    "precision": "精確率",
+                    "f1": "F1分數",
+                    "accuracy": "準確率",
+                    "threshold": "決策門檻",
+                    "n_features": "特徵維度",
+                }
+            )
+            st.dataframe(abl2_df.round(4), width="stretch", hide_index=True)
+        with c2:
+            st.markdown("#### 3. 實務綠／黃／紅三層風險分流成效")
+            tri_df = pd.DataFrame(summary["stage2_triage_m7"])
+            st.dataframe(tri_df.round(4), width="stretch", hide_index=True)
+
+        with st.expander("查看模型實測原始圖表 (Plot 04 - 07)"):
+            show_figure("04_pca_vs_tsne_exploration.png", "Plot 04: 特徵降維分布探索")
+            show_figure("05_kmeans_elbow_and_anomaly_dist.png", "Plot 05: 正常行為分群與異常距離分布")
+            show_figure("06_model_comparison_roc_pr.png", "Plot 06: 五大模型 ROC 放大比較")
+            show_figure("07_ablation_and_confusion_triage.png", "Plot 07: 特徵消融、混淆矩陣與三層分流")
+
+    with sub3:
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("#### 影響判斷最關鍵的 12 項特徵")
+            imp_df = pd.DataFrame(summary["stage3_top12_permutation_importance"]).copy()
+            imp_df["feature"] = imp_df["feature"].map(lambda c: FEATURE_ZH_MAP.get(c, c))
+            imp_df.columns = ["關鍵特徵", "重要度平均下降", "標準差"]
+            st.dataframe(imp_df.round(5), width="stretch", hide_index=True)
+        with c2:
+            st.markdown("#### 10 條最常見的高風險複合行為規則")
+            apr_df = pd.DataFrame(summary["stage3_top10_apriori_rules"]).copy()
+            apr_df.columns = ["高風險行為組合", "出現比例", "命中率", "風險倍率 (Lift)"]
+            st.dataframe(apr_df.round(4), width="stretch", hide_index=True)
+        with st.expander("查看可解釋性原始圖表 (Plot 08)"):
+            show_figure("08_interpretability_importance_apriori.png", "Plot 08: 關鍵特徵重要度與複合詐騙規則")
+
+
+def render_verification_tab(engine: BAFInferenceEngine | None, cases_df: pd.DataFrame | None) -> None:
+    st.subheader("✅ 測試案例驗收總覽與本機驗證指令")
+    st.markdown("#### 1. 命令列一鍵自動驗證指令")
+    st.code("python verify_cases.py", language="bash")
+
+    st.markdown("#### 2. 上線實測新案件批次驗收（輸入 → 預期 → 實際）")
+    if engine is not None and cases_df is not None and not cases_df.empty:
+        preds = engine.predict_batch(cases_df)
+        records = []
+        for i, pred in enumerate(preds):
+            raw = cases_df.iloc[i]
+            exp_f1 = bool(raw.get("expected_f1_flag"))
+            exp_f3 = bool(raw.get("expected_f3_flag"))
+            exp_tri = str(raw.get("expected_triage_f3", ""))
+            ok = (
+                pred["f1_flagged"] == exp_f1
+                and pred["f3_flagged"] == exp_f3
+                and (not exp_tri or pred["f3_triage"] == exp_tri)
+            )
+            records.append(
+                {
+                    "案例編號": raw.get("case_id"),
+                    "案例說明": raw.get("case_title"),
+                    "年齡": int(float(raw.get("customer_age", 0))),
+                    "真實": "詐騙(1)" if int(raw.get("true_fraud_bool", 0)) == 1 else "正常(0)",
+                    "機率": round(pred["fraud_prob"], 4),
+                    "預期 (F1/F3)": f"{'攔' if exp_f1 else '放'}/{'攔' if exp_f3 else '放'} ({exp_tri})",
+                    "實際 (F1/F3)": f"{'攔' if pred['f1_flagged'] else '放'}/{'攔' if pred['f3_flagged'] else '放'} ({pred['f3_triage']})",
+                    "驗收": "✅ PASS" if ok else "❌ FAIL",
+                }
+            )
+        verify_df = pd.DataFrame(records)
+        st.dataframe(
+            verify_df,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "案例編號": st.column_config.TextColumn(width=185),
+                "案例說明": st.column_config.TextColumn(width=200),
+                "年齡": st.column_config.NumberColumn(width=55),
+                "真實": st.column_config.TextColumn(width=70),
+                "機率": st.column_config.NumberColumn(format="%.4f", width=70),
+                "預期 (F1/F3)": st.column_config.TextColumn(width=175),
+                "實際 (F1/F3)": st.column_config.TextColumn(width=175),
+                "驗收": st.column_config.TextColumn(width=80),
+            },
+        )
+    else:
+        st.info("放入 `artifacts/baf_model_bundle.joblib` 與 `artifacts/sample_test_cases.csv` 後，此處將自動顯示完整批次驗收表。")
+
+    st.markdown("#### 3. 系統設計重點與實測指標對應表")
+    rubric = pd.DataFrame(
+        [
+            {"項目": "日常生活痛點與價值", "系統實證內容": "解決金融數位開戶防詐與高齡族群遭演算法誤擋的金融平權痛點"},
+            {"項目": "穩定執行與可靠度", "系統實證內容": "完全離線確定性推論、無外部 API 斷線風險、提供網頁試算與 CLI 驗證"},
+            {"項目": "基準對照與成效驗證", "系統實證內容": "具備 4 組對照基準（資料清洗、5 大模型、特徵消融、極端偏見測試）與 6 筆實測案例"},
+            {"項目": "操作示範與易用性", "系統實證內容": "一鍵切換情境、單筆即時原因歸因拆解、批次審核匯出與完整快速啟動文件"},
+            {"項目": "負責任 AI 與公平性", "系統實證內容": "實證間接代理偏見並透過分群校準將高齡誤擋率由 10.81% 降至 4.82% (公平指數 0.9681)"},
+            {"項目": "模型架構與可解釋性", "系統實證內容": "資料防污染管線 + K-Means 異常偏離度 + HistGBM 三層分流 + 單筆局部歸因與白箱規則"},
+        ]
+    )
+    st.dataframe(rubric, width="stretch", hide_index=True)
+
+
+def main() -> None:
+    inject_custom_css()
+
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <span class="hero-badge">國立臺北教育大學 AI 競賽｜AI 程式設計組參賽系統</span>
+            <h1 class="hero-title">🛡️ 打詐不誤殺：線上開戶風險分流與公平性審計系統</h1>
+            <p class="hero-sub">
+                以 200 萬筆銀行開戶模擬資料實測打造：先自動辨識未填寫欄位並防止資料污染，再結合行為偏離偵測與綠／黃／紅三層風險分流，同時透過依年齡層校正的公平門檻，把 50 歲以上正常長輩的誤擋率由 10.81% 大幅降至 4.82%。
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    summary = load_summary()
+    engine = load_engine()
+    cases_df = load_cases()
+
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(
+        [
+            "🛡️ 單筆即時試算",
+            "📂 批次審核模擬",
+            "⚖️ 公平性檢測",
+            "📊 系統原理與實測",
+            "✅ 測試案例驗收",
+        ]
+    )
+    with tab1:
+        render_live_demo_tab(engine, cases_df)
+    with tab2:
+        render_batch_tab(engine, cases_df)
+    with tab3:
+        render_fairness_tab(summary)
+    with tab4:
+        render_architecture_tab(summary)
+    with tab5:
+        render_verification_tab(engine, cases_df)
+
+
+if __name__ == "__main__":
+    main()

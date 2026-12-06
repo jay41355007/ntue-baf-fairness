@@ -1,0 +1,915 @@
+{
+  "dataset_meta": {
+    "base": {
+      "rows": 1000000,
+      "cols": 32,
+      "fraud_rate": 0.011029,
+      "monthly": [
+        {
+          "month": 0,
+          "count": 132440,
+          "fraud_cnt": 1500,
+          "fraud_rate": 0.011325883418906675
+        },
+        {
+          "month": 1,
+          "count": 127620,
+          "fraud_cnt": 1198,
+          "fraud_rate": 0.009387243378780755
+        },
+        {
+          "month": 2,
+          "count": 136979,
+          "fraud_cnt": 1198,
+          "fraud_rate": 0.008745866154666044
+        },
+        {
+          "month": 3,
+          "count": 150936,
+          "fraud_cnt": 1392,
+          "fraud_rate": 0.009222451900143107
+        },
+        {
+          "month": 4,
+          "count": 127691,
+          "fraud_cnt": 1452,
+          "fraud_rate": 0.011371200789405674
+        },
+        {
+          "month": 5,
+          "count": 119323,
+          "fraud_cnt": 1411,
+          "fraud_rate": 0.01182504630289215
+        },
+        {
+          "month": 6,
+          "count": 108168,
+          "fraud_cnt": 1450,
+          "fraud_rate": 0.013405073589231566
+        },
+        {
+          "month": 7,
+          "count": 96843,
+          "fraud_cnt": 1428,
+          "fraud_rate": 0.014745515938167962
+        }
+      ],
+      "age_stats": [
+        {
+          "age_group": "<50歲（中青年組）",
+          "count": 816987,
+          "share": 0.816987,
+          "fraud_rate": 0.008254721311355016
+        },
+        {
+          "age_group": ">=50歲（高齡組）",
+          "count": 183013,
+          "share": 0.183013,
+          "fraud_rate": 0.023413637282597412
+        }
+      ]
+    },
+    "variant_ii": {
+      "rows": 1000000,
+      "cols": 32,
+      "fraud_rate": 0.011029,
+      "monthly": [
+        {
+          "month": 0,
+          "count": 132440,
+          "fraud_cnt": 1500,
+          "fraud_rate": 0.011325883418906675
+        },
+        {
+          "month": 1,
+          "count": 127620,
+          "fraud_cnt": 1198,
+          "fraud_rate": 0.009387243378780755
+        },
+        {
+          "month": 2,
+          "count": 136978,
+          "fraud_cnt": 1198,
+          "fraud_rate": 0.008745930003358203
+        },
+        {
+          "month": 3,
+          "count": 150937,
+          "fraud_cnt": 1392,
+          "fraud_rate": 0.0092223907988101
+        },
+        {
+          "month": 4,
+          "count": 127691,
+          "fraud_cnt": 1452,
+          "fraud_rate": 0.011371200789405674
+        },
+        {
+          "month": 5,
+          "count": 119324,
+          "fraud_cnt": 1411,
+          "fraud_rate": 0.011824947202574503
+        },
+        {
+          "month": 6,
+          "count": 108168,
+          "fraud_cnt": 1450,
+          "fraud_rate": 0.013405073589231566
+        },
+        {
+          "month": 7,
+          "count": 96842,
+          "fraud_cnt": 1428,
+          "fraud_rate": 0.014745668201813262
+        }
+      ],
+      "age_stats": [
+        {
+          "age_group": "<50歲（中青年組）",
+          "count": 494153,
+          "share": 0.494153,
+          "fraud_rate": 0.0036405728590133014
+        },
+        {
+          "age_group": ">=50歲（高齡組）",
+          "count": 505847,
+          "share": 0.505847,
+          "fraud_rate": 0.018246623979187384
+        }
+      ]
+    }
+  },
+  "stage0_contamination": [
+    {
+      "column": "intended_balcon_amount",
+      "hidden_missing_rate": 0.742523,
+      "raw_mean": 8.66149853717249,
+      "clean_mean": 36.58249599376843,
+      "raw_median": -0.830506544712849,
+      "clean_median": 32.433701311498474,
+      "mean_distortion_pct": -76.32338006840445
+    },
+    {
+      "column": "prev_address_months_count",
+      "hidden_missing_rate": 0.71292,
+      "raw_mean": 16.718568,
+      "clean_mean": 60.71996655984395,
+      "raw_median": -1.0,
+      "clean_median": 34.0,
+      "mean_distortion_pct": -72.46611131735837
+    },
+    {
+      "column": "bank_months_count",
+      "hidden_missing_rate": 0.253635,
+      "raw_mean": 10.839303,
+      "clean_mean": 14.862618155996062,
+      "raw_median": 5.0,
+      "clean_median": 15.0,
+      "mean_distortion_pct": -27.07002974507709
+    },
+    {
+      "column": "current_address_months_count",
+      "hidden_missing_rate": 0.004254,
+      "raw_mean": 86.587867,
+      "clean_mean": 86.96205759300062,
+      "raw_median": 52.0,
+      "clean_median": 53.0,
+      "mean_distortion_pct": -0.43029178857243894
+    },
+    {
+      "column": "session_length_in_minutes",
+      "hidden_missing_rate": 0.002015,
+      "raw_mean": 7.5449402012899975,
+      "clean_mean": 7.562193020225753,
+      "raw_median": 5.114321329246575,
+      "clean_median": 5.122832390126673,
+      "mean_distortion_pct": -0.22814570968143835
+    },
+    {
+      "column": "device_distinct_emails_8w",
+      "hidden_missing_rate": 0.000359,
+      "raw_mean": 1.018312,
+      "clean_mean": 1.0190368342234861,
+      "raw_median": 1.0,
+      "clean_median": 1.0,
+      "mean_distortion_pct": -0.07112934473335802
+    },
+    {
+      "column": "customer_age",
+      "hidden_missing_rate": 0.0,
+      "raw_mean": 33.68908,
+      "clean_mean": 33.68908,
+      "raw_median": 30.0,
+      "clean_median": 30.0,
+      "mean_distortion_pct": 0.0
+    }
+  ],
+  "zero_variance_dropped": [
+    "device_fraud_count"
+  ],
+  "ablation1_contamination_leakage": [
+    {
+      "實驗組": "A. 雙重污染 (含-1+全表洩漏+隨機切)",
+      "模型": "HistGBM",
+      "roc_auc": 0.8958515348133979,
+      "pr_auc": 0.17217055412560642,
+      "recall_at_5fpr": 0.5530371713508613,
+      "actual_fpr": 0.049986349434259884,
+      "precision": 0.10984064103718376,
+      "f1": 0.18327950123939007,
+      "accuracy": 0.945635,
+      "threshold": 0.03776260319670983
+    },
+    {
+      "實驗組": "B. 時間洩漏 (乾淨Pipeline+隨機切)",
+      "模型": "HistGBM",
+      "roc_auc": 0.895199123393588,
+      "pr_auc": 0.17020614988323696,
+      "recall_at_5fpr": 0.5543970988213962,
+      "actual_fpr": 0.04985489954194768,
+      "precision": 0.11033922771562613,
+      "f1": 0.1840481565086531,
+      "accuracy": 0.94578,
+      "threshold": 0.03798647522842283
+    },
+    {
+      "實驗組": "C. 無污染時序管線 (M0-5→M6→M7)",
+      "模型": "HistGBM",
+      "roc_auc": 0.8940012896632741,
+      "pr_auc": 0.20526911703504722,
+      "recall_at_5fpr": 0.5553221288515406,
+      "actual_fpr": 0.04530734161295394,
+      "precision": 0.15500390930414387,
+      "f1": 0.242359413202934,
+      "accuracy": 0.9488037338785457,
+      "threshold": 0.04261714125522609
+    },
+    {
+      "實驗組": "A. 雙重污染 (含-1+全表洩漏+隨機切)",
+      "模型": "LogisticReg",
+      "roc_auc": 0.874892571867334,
+      "pr_auc": 0.13674608024464474,
+      "recall_at_5fpr": 0.5086128739800544,
+      "actual_fpr": 0.04996107060881523,
+      "precision": 0.1019629225736096,
+      "f1": 0.16987130961392885,
+      "accuracy": 0.94517,
+      "threshold": 0.8026428998542695
+    },
+    {
+      "實驗組": "B. 時間洩漏 (乾淨Pipeline+隨機切)",
+      "模型": "LogisticReg",
+      "roc_auc": 0.8835345428526329,
+      "pr_auc": 0.1426394208923085,
+      "recall_at_5fpr": 0.5181323662737988,
+      "actual_fpr": 0.04978411883070265,
+      "precision": 0.10400363967242948,
+      "f1": 0.1732343134283116,
+      "accuracy": 0.94545,
+      "threshold": 0.8067513657515519
+    },
+    {
+      "實驗組": "C. 無污染時序管線 (M0-5→M6→M7)",
+      "模型": "LogisticReg",
+      "roc_auc": 0.8834415074000044,
+      "pr_auc": 0.17990898251206627,
+      "recall_at_5fpr": 0.4474789915966387,
+      "actual_fpr": 0.036105434156055126,
+      "precision": 0.15646425073457396,
+      "f1": 0.2318577648766328,
+      "accuracy": 0.956279751763163,
+      "threshold": 0.7904578749176082
+    }
+  ],
+  "stage1_pca": {
+    "raw_dim": 61,
+    "n_components_90pct": 27,
+    "n_components_95pct": 32
+  },
+  "stage1_kmeans": {
+    "best_k": 5,
+    "wcss_by_k": {
+      "2": 3476632.25,
+      "3": 3340443.75,
+      "4": 3250467.25,
+      "5": 3148875.75,
+      "6": 3075878.25,
+      "7": 3006500.25,
+      "8": 2963212.75,
+      "9": 2882641.0,
+      "10": 2854477.5
+    },
+    "test_m7_median_dist_normal": 5.398476600646973,
+    "test_m7_median_dist_fraud": 5.5991973876953125
+  },
+  "stage2_models_m7_test": [
+    {
+      "model": "邏輯迴歸 (Baseline)",
+      "roc_auc": 0.8862258942250065,
+      "pr_auc": 0.18044122209241162,
+      "recall_at_5fpr": 0.49859943977591037,
+      "actual_test_fpr": 0.04465754860346906,
+      "precision": 0.14317313492861453,
+      "f1": 0.22246523980628027,
+      "accuracy": 0.9486075400390322,
+      "threshold": 0.8030789193464087,
+      "cm": {
+        "tn": 91154,
+        "fp": 4261,
+        "fn": 716,
+        "tp": 712
+      },
+      "train_sec": 13.2
+    },
+    {
+      "model": "決策樹 (白箱剪枝)",
+      "roc_auc": 0.8391422638331651,
+      "pr_auc": 0.09593318752080499,
+      "recall_at_5fpr": 0.3788515406162465,
+      "actual_test_fpr": 0.04136666142640046,
+      "precision": 0.12054367201426025,
+      "f1": 0.18289384719405002,
+      "accuracy": 0.9500841568311598,
+      "threshold": 0.8591650524377893,
+      "cm": {
+        "tn": 91468,
+        "fp": 3947,
+        "fn": 887,
+        "tp": 541
+      },
+      "train_sec": 20.0
+    },
+    {
+      "model": "隨機森林 (RF)",
+      "roc_auc": 0.8795787192936179,
+      "pr_auc": 0.1717400334777349,
+      "recall_at_5fpr": 0.47689075630252103,
+      "actual_test_fpr": 0.041618194204265574,
+      "precision": 0.14638865004299226,
+      "f1": 0.22401315789473683,
+      "accuracy": 0.951281971851347,
+      "threshold": 0.5133855297736972,
+      "cm": {
+        "tn": 91444,
+        "fp": 3971,
+        "fn": 747,
+        "tp": 681
+      },
+      "train_sec": 101.0
+    },
+    {
+      "model": "梯度提升機 (HistGBM)",
+      "roc_auc": 0.8942531086741672,
+      "pr_auc": 0.21110798917575754,
+      "recall_at_5fpr": 0.5553221288515406,
+      "actual_test_fpr": 0.045192055756432425,
+      "precision": 0.1553379040156709,
+      "f1": 0.24276748813714985,
+      "accuracy": 0.9489173197856324,
+      "threshold": 0.042005050233217614,
+      "cm": {
+        "tn": 91103,
+        "fp": 4312,
+        "fn": 635,
+        "tp": 793
+      },
+      "train_sec": 83.1
+    },
+    {
+      "model": "深度神經網路 (MLP)",
+      "roc_auc": 0.888451062445625,
+      "pr_auc": 0.19381939694358297,
+      "recall_at_5fpr": 0.5476190476190477,
+      "actual_test_fpr": 0.051627102656814965,
+      "precision": 0.13700070077084794,
+      "f1": 0.21917040358744394,
+      "accuracy": 0.9424635750647956,
+      "threshold": 0.33816975355148315,
+      "cm": {
+        "tn": 90489,
+        "fp": 4926,
+        "fn": 646,
+        "tp": 782
+      },
+      "train_sec": 39.9
+    }
+  ],
+  "stage2_temporal_cv": [
+    {
+      "fold": "M0-2→M3",
+      "model": "HistGBM",
+      "roc_auc": 0.9113754616716812,
+      "recall_at_5fpr": 0.5625
+    },
+    {
+      "fold": "M0-2→M3",
+      "model": "LogisticReg",
+      "roc_auc": 0.9040361818702801,
+      "recall_at_5fpr": 0.5352011494252874
+    },
+    {
+      "fold": "M0-3→M4",
+      "model": "HistGBM",
+      "roc_auc": 0.90747118964537,
+      "recall_at_5fpr": 0.5585399449035813
+    },
+    {
+      "fold": "M0-3→M4",
+      "model": "LogisticReg",
+      "roc_auc": 0.899396078630597,
+      "recall_at_5fpr": 0.5344352617079889
+    },
+    {
+      "fold": "M0-4→M5",
+      "model": "HistGBM",
+      "roc_auc": 0.893925434139186,
+      "recall_at_5fpr": 0.5357902197023388
+    },
+    {
+      "fold": "M0-4→M5",
+      "model": "LogisticReg",
+      "roc_auc": 0.8842996295234699,
+      "recall_at_5fpr": 0.5152374202693125
+    }
+  ],
+  "stage2_stratified_5fold_cv_150k": {
+    "fold_aucs": [
+      0.8748717467162058,
+      0.878098140240996,
+      0.8782234621770525,
+      0.8808978893260855,
+      0.8762292873501281
+    ],
+    "mean_auc": 0.8776641051620935,
+    "std_auc": 0.002040323238265965
+  },
+  "ablation2_chaining": [
+    {
+      "model": "1. 基礎清洗特徵",
+      "roc_auc": 0.8949651903941371,
+      "pr_auc": 0.2142248657148485,
+      "recall_at_5fpr": 0.5518207282913166,
+      "actual_test_fpr": 0.043640936959597545,
+      "precision": 0.1591276252019386,
+      "f1": 0.24702194357366772,
+      "accuracy": 0.9503939365777598,
+      "threshold": 0.04276513164200318,
+      "cm": {
+        "tn": 91251,
+        "fp": 4164,
+        "fn": 640,
+        "tp": 788
+      },
+      "n_features": 56
+    },
+    {
+      "model": "2. ＋領域衍生特徵",
+      "roc_auc": 0.8943842547761652,
+      "pr_auc": 0.2101315785841731,
+      "recall_at_5fpr": 0.5518207282913166,
+      "actual_test_fpr": 0.044164963580149874,
+      "precision": 0.15753698520591763,
+      "f1": 0.24510108864696734,
+      "accuracy": 0.949877637000093,
+      "threshold": 0.042890630709675845,
+      "cm": {
+        "tn": 91201,
+        "fp": 4214,
+        "fn": 640,
+        "tp": 788
+      },
+      "n_features": 61
+    },
+    {
+      "model": "3. ＋K-Means異常特徵 (完整串聯)",
+      "roc_auc": 0.8942531086741672,
+      "pr_auc": 0.21110798917575754,
+      "recall_at_5fpr": 0.5553221288515406,
+      "actual_test_fpr": 0.045192055756432425,
+      "precision": 0.1553379040156709,
+      "f1": 0.24276748813714985,
+      "accuracy": 0.9489173197856324,
+      "threshold": 0.042005050233217614,
+      "cm": {
+        "tn": 91103,
+        "fp": 4312,
+        "fn": 635,
+        "tp": 793
+      },
+      "n_features": 68
+    },
+    {
+      "model": "4. PCA-32維壓縮特徵",
+      "roc_auc": 0.8664197723317174,
+      "pr_auc": 0.1564639631205259,
+      "recall_at_5fpr": 0.42296918767507,
+      "actual_test_fpr": 0.0413981030236336,
+      "precision": 0.1326306543697848,
+      "f1": 0.2019391507856904,
+      "accuracy": 0.95070371632436,
+      "threshold": 0.03314893564742363,
+      "cm": {
+        "tn": 91465,
+        "fp": 3950,
+        "fn": 824,
+        "tp": 604
+      },
+      "n_features": 32
+    }
+  ],
+  "stage2_triage_m7": [
+    {
+      "分流層級": "綠燈-自動通過",
+      "案件數": 90873,
+      "總申請佔比": 0.9383538304265667,
+      "攔獲詐騙數": 592,
+      "佔總詐騙比例": 0.41456582633053196,
+      "涵蓋正常戶數": 90281,
+      "正常戶摩擦率": 0.9461929466016874
+    },
+    {
+      "分流層級": "黃燈-OTP/KYC覆核",
+      "案件數": 4731,
+      "總申請佔比": 0.04885226603884638,
+      "攔獲詐騙數": 479,
+      "佔總詐騙比例": 0.3354341736694676,
+      "涵蓋正常戶數": 4252,
+      "正常戶摩擦率": 0.04456322381176964
+    },
+    {
+      "分流層級": "紅燈-即時攔截",
+      "案件數": 1239,
+      "總申請佔比": 0.012793903534586908,
+      "攔獲詐騙數": 357,
+      "佔總詐騙比例": 0.24999999999999983,
+      "涵蓋正常戶數": 882,
+      "正常戶摩擦率": 0.009243829586542997
+    }
+  ],
+  "stage3_top12_permutation_importance": [
+    {
+      "feature": "housing_status_BA",
+      "importance_mean": 0.020191025605305814,
+      "importance_std": 0.001801794896137414
+    },
+    {
+      "feature": "phone_home_valid",
+      "importance_mean": 0.016600462500447843,
+      "importance_std": 0.0018640802245590378
+    },
+    {
+      "feature": "device_os_windows",
+      "importance_mean": 0.014960921988182463,
+      "importance_std": 0.0020684063085141756
+    },
+    {
+      "feature": "name_email_similarity",
+      "importance_mean": 0.011433001271524135,
+      "importance_std": 0.001427304381013469
+    },
+    {
+      "feature": "has_other_cards",
+      "importance_mean": 0.01000601930279572,
+      "importance_std": 0.0017167494923609732
+    },
+    {
+      "feature": "income",
+      "importance_mean": 0.00935347911721376,
+      "importance_std": 0.0007417354741944482
+    },
+    {
+      "feature": "keep_alive_session",
+      "importance_mean": 0.008174938819573763,
+      "importance_std": 0.001230768239971039
+    },
+    {
+      "feature": "address_stability_ratio",
+      "importance_mean": 0.0056321354839124595,
+      "importance_std": 0.0025562712098901137
+    },
+    {
+      "feature": "email_is_free",
+      "importance_mean": 0.005239548962558183,
+      "importance_std": 0.0004056908103626309
+    },
+    {
+      "feature": "employment_status_CA",
+      "importance_mean": 0.003732074892863446,
+      "importance_std": 0.0004443576492123385
+    },
+    {
+      "feature": "bank_branch_count_8w",
+      "importance_mean": 0.0034527712827207234,
+      "importance_std": 0.000918558262179199
+    },
+    {
+      "feature": "bank_months_count",
+      "importance_mean": 0.0033844341319574146,
+      "importance_std": 0.0007470277912001236
+    }
+  ],
+  "stage3_top10_apriori_rules": [
+    {
+      "antecedent_str": "低姓名信箱相似度 ＋ 無有效市話 ＋ 高信用風險分",
+      "support": 0.00128,
+      "confidence": 0.06296114117068372,
+      "lift": 6.142550358115484
+    },
+    {
+      "antecedent_str": "無有效市話 ＋ 高信用風險分 ＋ 高齡_50歲以上",
+      "support": 0.00125,
+      "confidence": 0.06294058408862034,
+      "lift": 6.140544789133692
+    },
+    {
+      "antecedent_str": "無有效市話 ＋ 高申請額度 ＋ 高齡_50歲以上",
+      "support": 0.00124,
+      "confidence": 0.061446977205153616,
+      "lift": 5.9948270444052305
+    },
+    {
+      "antecedent_str": "低姓名信箱相似度 ＋ 免費電子信箱 ＋ 高信用風險分",
+      "support": 0.00109,
+      "confidence": 0.056948798328108674,
+      "lift": 5.555980324693529
+    },
+    {
+      "antecedent_str": "低姓名信箱相似度 ＋ 未持有他行卡 ＋ 高信用風險分",
+      "support": 0.00137,
+      "confidence": 0.056541477507222444,
+      "lift": 5.516241708021702
+    },
+    {
+      "antecedent_str": "低姓名信箱相似度 ＋ 無有效市話 ＋ 高申請額度",
+      "support": 0.00123,
+      "confidence": 0.05644791188618632,
+      "lift": 5.507113354749885
+    },
+    {
+      "antecedent_str": "低姓名信箱相似度 ＋ 前地址未填_負1 ＋ 高信用風險分",
+      "support": 0.00147,
+      "confidence": 0.05426356589147287,
+      "lift": 5.2940064284363775
+    },
+    {
+      "antecedent_str": "低姓名信箱相似度 ＋ 無有效市話 ＋ 高齡_50歲以上",
+      "support": 0.00129,
+      "confidence": 0.054133445237096095,
+      "lift": 5.281311730448399
+    },
+    {
+      "antecedent_str": "KMeans高異常距離 ＋ 前地址未填_負1 ＋ 多組裝置信箱",
+      "support": 0.00104,
+      "confidence": 0.05405405405405405,
+      "lift": 5.273566249176005
+    },
+    {
+      "antecedent_str": "免費電子信箱 ＋ 高信用風險分 ＋ 高齡_50歲以上",
+      "support": 0.00119,
+      "confidence": 0.053821800090456805,
+      "lift": 5.250907325898225
+    }
+  ],
+  "stage4_fairness_base": {
+    "dataset": "Base.csv (自然真實分布)",
+    "F1": {
+      "overall_roc_auc": 0.8942531086741672,
+      "overall_recall": 0.5553221288515403,
+      "overall_fpr": 0.045192055756432425,
+      "fpr_young": 0.03592814371257485,
+      "fpr_old": 0.10809045636378478,
+      "recall_young": 0.4900990099009896,
+      "recall_old": 0.7129186602870796,
+      "fpr_gap": 0.07216231265120993,
+      "predictive_equality_ratio": 0.33238960145865404,
+      "groups": {
+        "<50歲": {
+          "n": 84176,
+          "fraud_rate": 0.011998669454476335,
+          "fpr": 0.03592814371257485,
+          "recall": 0.4900990099009896,
+          "precision": 0.14211886304909557
+        },
+        ">=50歲": {
+          "n": 12667,
+          "fraud_rate": 0.03299913160179995,
+          "fpr": 0.10809045636378478,
+          "recall": 0.7129186602870796,
+          "precision": 0.18372379778051778
+        }
+      }
+    },
+    "F2": {
+      "overall_roc_auc": 0.8937637015713901,
+      "overall_recall": 0.5532212885154059,
+      "overall_fpr": 0.04489860084892312,
+      "fpr_young": 0.038657624510016114,
+      "fpr_old": 0.08727243040248182,
+      "recall_young": 0.5099009900990094,
+      "recall_old": 0.6578947368421036,
+      "fpr_gap": 0.04861480589246571,
+      "predictive_equality_ratio": 0.44295345427292954,
+      "groups": {
+        "<50歲": {
+          "n": 84176,
+          "fraud_rate": 0.011998669454476335,
+          "fpr": 0.038657624510016114,
+          "recall": 0.5099009900990094,
+          "precision": 0.13806970509383373
+        },
+        ">=50歲": {
+          "n": 12667,
+          "fraud_rate": 0.03299913160179995,
+          "fpr": 0.08727243040248182,
+          "recall": 0.6578947368421036,
+          "precision": 0.2046130952380951
+        }
+      }
+    },
+    "F3": {
+      "overall_roc_auc": 0.8942531086741672,
+      "overall_recall": 0.548319327731092,
+      "overall_fpr": 0.04955195723942776,
+      "fpr_young": 0.04975590986701296,
+      "fpr_old": 0.048167197322230376,
+      "recall_young": 0.5554455445544548,
+      "recall_old": 0.5311004784688982,
+      "fpr_gap": 0.0015887125447825862,
+      "predictive_equality_ratio": 0.9680698725036494,
+      "groups": {
+        "<50歲": {
+          "n": 84176,
+          "fraud_rate": 0.011998669454476335,
+          "fpr": 0.04975590986701296,
+          "recall": 0.5554455445544548,
+          "precision": 0.11938710363907212
+        },
+        ">=50歲": {
+          "n": 12667,
+          "fraud_rate": 0.03299913160179995,
+          "fpr": 0.048167197322230376,
+          "recall": 0.5311004784688982,
+          "precision": 0.2733990147783248
+        }
+      }
+    },
+    "thresholds": {
+      "f1_global": 0.042005050233217614,
+      "f2_global": 0.043119015198232656,
+      "f3_young": 0.031580717441201084,
+      "f3_old": 0.08607853630821531
+    },
+    "proxy_top6": [
+      {
+        "feature": "date_of_birth_distinct_emails_4w",
+        "corr_with_age50": -0.3733397547132115
+      },
+      {
+        "feature": "employment_status_CC",
+        "corr_with_age50": 0.2987656587970681
+      },
+      {
+        "feature": "housing_status_BA",
+        "corr_with_age50": 0.17806210094295638
+      },
+      {
+        "feature": "current_address_months_count",
+        "corr_with_age50": 0.16666562540616892
+      },
+      {
+        "feature": "housing_status_BE",
+        "corr_with_age50": -0.16051553193424198
+      },
+      {
+        "feature": "phone_home_valid",
+        "corr_with_age50": 0.1584755054305421
+      }
+    ],
+    "income_audit": {
+      "income_median": 0.6000000000000001,
+      "low_income_fpr": 0.02049193071923878,
+      "high_income_fpr": 0.057749462501580875
+    }
+  },
+  "stage4_fairness_variant_ii": {
+    "dataset": "Variant II.csv (極端盛行率偏見)",
+    "F1": {
+      "overall_roc_auc": 0.8973477751299233,
+      "overall_recall": 0.5609243697478988,
+      "overall_fpr": 0.051061689060305615,
+      "fpr_young": 0.010600632685982443,
+      "fpr_old": 0.09156687150017827,
+      "recall_young": 0.21551724137930942,
+      "recall_old": 0.6279264214046818,
+      "fpr_gap": 0.08096623881419582,
+      "predictive_equality_ratio": 0.1157693007546516,
+      "groups": {
+        "<50歲": {
+          "n": 47965,
+          "fraud_rate": 0.004836860210570207,
+          "fpr": 0.010600632685982443,
+          "recall": 0.21551724137930942,
+          "precision": 0.08992805755395666
+        },
+        ">=50歲": {
+          "n": 48877,
+          "fraud_rate": 0.02446958692227428,
+          "fpr": 0.09156687150017827,
+          "recall": 0.6279264214046818,
+          "precision": 0.14676568301739298
+        }
+      }
+    },
+    "F2": {
+      "overall_roc_auc": 0.8890906950744327,
+      "overall_recall": 0.5343137254901957,
+      "overall_fpr": 0.05131322447439579,
+      "fpr_young": 0.02702532838916473,
+      "fpr_old": 0.07562760848136574,
+      "recall_young": 0.35344827586206745,
+      "recall_old": 0.5693979933110364,
+      "fpr_gap": 0.04860228009220101,
+      "predictive_equality_ratio": 0.3573473884932681,
+      "groups": {
+        "<50歲": {
+          "n": 47965,
+          "fraud_rate": 0.004836860210570207,
+          "fpr": 0.02702532838916473,
+          "recall": 0.35344827586206745,
+          "precision": 0.059766763848396465
+        },
+        ">=50歲": {
+          "n": 48877,
+          "fraud_rate": 0.02446958692227428,
+          "fpr": 0.07562760848136574,
+          "recall": 0.5693979933110364,
+          "precision": 0.15885234429671094
+        }
+      }
+    },
+    "F3": {
+      "overall_roc_auc": 0.8973477751299233,
+      "overall_recall": 0.4866946778711482,
+      "overall_fpr": 0.051176976125096946,
+      "fpr_young": 0.05095007646701443,
+      "fpr_old": 0.051404123235670396,
+      "recall_young": 0.4741379310344807,
+      "recall_old": 0.4891304347826083,
+      "fpr_gap": 0.0004540467686559649,
+      "predictive_equality_ratio": 0.9911671138214831,
+      "groups": {
+        "<50歲": {
+          "n": 47965,
+          "fraud_rate": 0.004836860210570207,
+          "fpr": 0.05095007646701443,
+          "recall": 0.4741379310344807,
+          "precision": 0.04327301337529503
+        },
+        ">=50歲": {
+          "n": 48877,
+          "fraud_rate": 0.02446958692227428,
+          "fpr": 0.051404123235670396,
+          "recall": 0.4891304347826083,
+          "precision": 0.19268774703557306
+        }
+      }
+    },
+    "thresholds": {
+      "f1_global": 0.04243006404805262,
+      "f2_global": 0.04327635919798416,
+      "f3_young": 0.01407594309577934,
+      "f3_old": 0.07190997194207482
+    },
+    "proxy_top6": [
+      {
+        "feature": "date_of_birth_distinct_emails_4w",
+        "corr_with_age50": -0.4641132752595921
+      },
+      {
+        "feature": "employment_status_CC",
+        "corr_with_age50": 0.2581962191005386
+      },
+      {
+        "feature": "housing_status_BE",
+        "corr_with_age50": -0.23362547831739738
+      },
+      {
+        "feature": "phone_home_valid",
+        "corr_with_age50": 0.20570214818893526
+      },
+      {
+        "feature": "housing_status_BA",
+        "corr_with_age50": 0.20103675183829928
+      },
+      {
+        "feature": "current_address_months_count",
+        "corr_with_age50": 0.19600064711217055
+      }
+    ],
+    "income_audit": {
+      "income_median": 0.6000000000000001,
+      "low_income_fpr": 0.024400532139264738,
+      "high_income_fpr": 0.0637820264726372
+    }
+  }
+}
