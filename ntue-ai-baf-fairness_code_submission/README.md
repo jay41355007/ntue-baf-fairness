@@ -84,12 +84,6 @@ ntue-ai-baf-fairness/
 ## Streamlit Community Cloud 免費部署指南（5 分鐘取得線上 Demo 網址）
 
 本專案推論模型檔 `artifacts/baf_model_bundle.joblib` 僅約 **0.36 MB**（無需 Git LFS）、且完全離線不需任何外部 API Key，可直接部署為公開線上 Demo 供評審免安裝試玩：
-
-1. 將整個 `ntue-ai-baf-fairness/` 資料夾推送至公開 GitHub Repository（`.gitignore` 已自動排除 `.venv/` 與暫存檔，並保留 `artifacts/baf_model_bundle.joblib` 與 `artifacts/sample_test_cases.csv`）。
-2. 前往 [share.streamlit.io](https://share.streamlit.io) 以 GitHub 登入並點選 **Create app**。
-3. 選擇該 Repository，將 Main file path 設為 `app.py`（Advanced settings 選擇 Python 3.11，系統會自動依 `requirements.txt` 安裝 `scikit-learn==1.6.1` 與相依套件）。
-4. 點選 **Deploy!** 約 1～2 分鐘即可取得公開線上 Demo 網址，可直接填入競賽報名表單。
-
 ---
 
 ## 資安與競賽合規聲明
